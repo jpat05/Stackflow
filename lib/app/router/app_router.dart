@@ -1,0 +1,140 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/widgets/error_view.dart';
+import '../../features/auth/presentation/screens/sign_in_screen.dart';
+import '../../features/auth/presentation/screens/sign_up_screen.dart';
+import '../../features/auth/presentation/viewmodels/auth_viewmodel.dart';
+import '../../features/books/presentation/screens/book_details_screen.dart';
+import '../../features/books/presentation/screens/books_screen.dart';
+import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/loans/presentation/screens/loan_registration_screen.dart';
+import '../../features/loans/presentation/screens/loans_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/settings_screen.dart';
+import 'app_shell.dart';
+
+/// Route table for Stackflow.
+///
+/// Authentication lives outside the shell. Every other destination is a branch
+/// of a single [StatefulShellRoute], so each tab keeps its own navigation stack.
+abstract final class AppRouter {
+  static const _publicLocations = {'/sign-in', '/sign-up'};
+
+  static GoRouter create(AuthViewModel auth) {
+    return GoRouter(
+      initialLocation: '/home',
+      refreshListenable: auth,
+      redirect: (context, state) {
+        final isAuthenticated = auth.isAuthenticated;
+        final location = state.matchedLocation;
+        final isPublic = _publicLocations.contains(location);
+
+        if (!isAuthenticated) {
+          return isPublic ? null : '/sign-in';
+        }
+
+        if (isPublic) return '/home';
+
+        return null;
+      },
+      errorBuilder: (context, state) =>
+          _RouteErrorScreen(message: state.error?.toString()),
+      routes: [
+        GoRoute(
+          path: '/sign-in',
+          builder: (context, state) => const SignInScreen(),
+        ),
+        GoRoute(
+          path: '/sign-up',
+          builder: (context, state) => const SignUpScreen(),
+        ),
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, navigationShell) =>
+              AppShell(navigationShell: navigationShell),
+          branches: [
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/home',
+                  builder: (context, state) => const HomeScreen(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/books',
+                  builder: (context, state) => const BooksScreen(),
+                  routes: [
+                    GoRoute(
+                      path: ':bookId',
+                      builder: (context, state) => BookDetailsScreen(
+                        bookId:
+                            int.tryParse(
+                              state.pathParameters['bookId'] ?? '',
+                            ) ??
+                            0,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/loans',
+                  builder: (context, state) => const LoansScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'new',
+                      builder: (context, state) =>
+                          const LoanRegistrationScreen(),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/profile',
+                  builder: (context, state) => const ProfileScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'settings',
+                      builder: (context, state) => const SettingsScreen(),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _RouteErrorScreen extends StatelessWidget {
+  const _RouteErrorScreen({this.message});
+
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.ivory,
+      body: ErrorView(
+        title: 'Page not found',
+        message:
+            message ?? 'The page you were looking for could not be opened.',
+        icon: Icons.explore_off_rounded,
+        retryLabel: 'Back to home',
+        onRetry: () => context.go('/home'),
+      ),
+    );
+  }
+}
