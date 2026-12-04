@@ -3,7 +3,7 @@ import '../../domain/entities/book.dart';
 import '../../domain/entities/book_copy.dart';
 
 class FakeBooksDataSource {
-  const FakeBooksDataSource();
+  FakeBooksDataSource();
 
   static const _delay = Duration(milliseconds: 350);
 
@@ -77,7 +77,7 @@ class FakeBooksDataSource {
     ),
   ];
 
-  static const List<BookCopy> _copies = [
+  final List<BookCopy> _copies = [
     BookCopy(
       id: 101,
       bookId: 1,
@@ -163,5 +163,44 @@ class FakeBooksDataSource {
       if (copy.id == copyId) return copy;
     }
     throw const AppException('This copy could not be found.');
+  }
+
+  Future<BookCopy> updateCopyStatus(int copyId, CopyStatus status) async {
+    await Future<void>.delayed(_delay);
+    final index = _copies.indexWhere((copy) => copy.id == copyId);
+    if (index < 0) throw const AppException('This copy could not be found.');
+    final current = _copies[index];
+    final updated = BookCopy(
+      id: current.id,
+      bookId: current.bookId,
+      barcode: current.barcode,
+      status: status,
+      condition: current.condition,
+      shelfLocation: current.shelfLocation,
+      notes: current.notes,
+    );
+    _copies[index] = updated;
+    return updated;
+  }
+
+  Future<BookCopy> reserveCopy(int copyId) async {
+    final index = _copies.indexWhere((copy) => copy.id == copyId);
+    if (index < 0) throw const AppException('This copy could not be found.');
+    if (_copies[index].status != CopyStatus.available) {
+      throw const AppException('This copy is no longer available.');
+    }
+
+    final current = _copies[index];
+    final reserved = BookCopy(
+      id: current.id,
+      bookId: current.bookId,
+      barcode: current.barcode,
+      status: CopyStatus.onLoan,
+      condition: current.condition,
+      shelfLocation: current.shelfLocation,
+      notes: current.notes,
+    );
+    _copies[index] = reserved;
+    return reserved;
   }
 }

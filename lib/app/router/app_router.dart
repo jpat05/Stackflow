@@ -13,7 +13,11 @@ import '../../features/books/domain/repositories/books_repository.dart';
 import '../../features/books/presentation/viewmodels/book_details_viewmodel.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/loans/presentation/screens/loan_registration_screen.dart';
+import '../../features/loans/presentation/screens/loan_details_screen.dart';
 import '../../features/loans/presentation/screens/loans_screen.dart';
+import '../../features/loans/domain/repositories/loans_repository.dart';
+import '../../features/loans/presentation/viewmodels/loan_details_viewmodel.dart';
+import '../../features/loans/presentation/viewmodels/loan_registration_viewmodel.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
 import 'app_shell.dart';
@@ -103,8 +107,52 @@ abstract final class AppRouter {
                   routes: [
                     GoRoute(
                       path: 'new',
-                      builder: (context, state) =>
-                          const LoanRegistrationScreen(),
+                      builder: (context, state) {
+                        final user = context.read<AuthViewModel>().user;
+                        if (user == null) {
+                          return const _RouteErrorScreen(
+                            message: 'Sign in to register a loan.',
+                          );
+                        }
+                        return ChangeNotifierProvider<
+                          LoanRegistrationViewModel
+                        >(
+                          create: (context) => LoanRegistrationViewModel(
+                            context.read<LoansRepository>(),
+                            context.read<BooksRepository>(),
+                            user,
+                          )..loadOptions(),
+                          child: const LoanRegistrationScreen(),
+                        );
+                      },
+                    ),
+                    GoRoute(
+                      path: ':loanId',
+                      builder: (context, state) {
+                        final loanId = int.tryParse(
+                          state.pathParameters['loanId'] ?? '',
+                        );
+                        final user = context.read<AuthViewModel>().user;
+                        if (loanId == null || loanId < 1) {
+                          return const _RouteErrorScreen(
+                            message: 'The loan identifier is invalid.',
+                          );
+                        }
+                        if (user == null) {
+                          return const _RouteErrorScreen(
+                            message: 'Sign in to view loan details.',
+                          );
+                        }
+                        return ChangeNotifierProvider<LoanDetailsViewModel>(
+                          create: (context) => LoanDetailsViewModel(
+                            context.read<LoansRepository>(),
+                            context.read<BooksRepository>(),
+                            loanId,
+                            user,
+                          )..load(),
+                          child: const LoanDetailsScreen(),
+                        );
+                      },
                     ),
                   ],
                 ),
