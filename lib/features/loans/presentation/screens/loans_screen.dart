@@ -12,8 +12,29 @@ import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../domain/entities/loan.dart';
 import '../viewmodels/loans_viewmodel.dart';
 
-class LoansScreen extends StatelessWidget {
+class LoansScreen extends StatefulWidget {
   const LoansScreen({super.key});
+
+  @override
+  State<LoansScreen> createState() => _LoansScreenState();
+}
+
+class _LoansScreenState extends State<LoansScreen> {
+  String? _requestedScope;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final user = context.watch<AuthViewModel>().user;
+    final scope = user == null ? null : '${user.id}:${user.role.name}';
+    if (_requestedScope == scope) return;
+    _requestedScope = scope;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<LoansViewModel>().loadLoans(user, force: false);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
