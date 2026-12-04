@@ -1,0 +1,167 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../domain/entities/book.dart';
+import '../../domain/entities/book_copy.dart';
+
+class FakeBooksDataSource {
+  const FakeBooksDataSource();
+
+  static const _delay = Duration(milliseconds: 350);
+
+  static const List<Book> _books = [
+    Book(
+      id: 1,
+      title: 'The Left Hand of Darkness',
+      subtitle: 'A landmark of speculative fiction',
+      isbn13: '9780441478125',
+      publisherId: 1,
+      publishedYear: 1969,
+      languageCode: 'en',
+      pageCount: 304,
+      description:
+          'On the icy planet of Gethen, an envoy navigates a world whose '
+          'people can choose neither a fixed gender nor an easy path to trust.',
+    ),
+    Book(
+      id: 2,
+      title: 'Braiding Sweetgrass',
+      subtitle:
+          'Indigenous wisdom, scientific knowledge and the teachings '
+          'of plants',
+      isbn13: '9781571313560',
+      publisherId: 2,
+      publishedYear: 2013,
+      languageCode: 'en',
+      pageCount: 408,
+      description:
+          'A botanist and member of the Citizen Potawatomi Nation explores '
+          'the reciprocal relationship between people and the living world.',
+    ),
+    Book(
+      id: 3,
+      title: 'The Dispossessed',
+      subtitle: 'An ambiguous utopia',
+      isbn13: '9780061054884',
+      publisherId: 1,
+      publishedYear: 1974,
+      languageCode: 'en',
+      pageCount: 387,
+      description:
+          'A physicist leaves his anarchist home for a neighboring planet, '
+          'testing the possibility of freedom across two very different '
+          'societies.',
+    ),
+    Book(
+      id: 4,
+      title: 'A Field Guide to Getting Lost',
+      isbn13: '9780679738060',
+      publisherId: 3,
+      publishedYear: 2005,
+      languageCode: 'en',
+      pageCount: 224,
+      description:
+          'A collection of essays on uncertainty, attention and the art of '
+          'finding one’s way by first becoming lost.',
+    ),
+    Book(
+      id: 5,
+      title: 'The Art of Stillness',
+      subtitle: 'Adventures in going nowhere',
+      isbn13: '9781476784724',
+      publisherId: 4,
+      publishedYear: 2014,
+      languageCode: 'en',
+      pageCount: 128,
+      description:
+          'A short meditation on the unexpected rewards of slowing down and '
+          'making room for stillness.',
+    ),
+  ];
+
+  static const List<BookCopy> _copies = [
+    BookCopy(
+      id: 101,
+      bookId: 1,
+      barcode: 'SF-000101',
+      status: CopyStatus.available,
+      condition: CopyCondition.good,
+      shelfLocation: 'FIC · G 45',
+    ),
+    BookCopy(
+      id: 102,
+      bookId: 1,
+      barcode: 'SF-000102',
+      status: CopyStatus.onLoan,
+      condition: CopyCondition.fair,
+      shelfLocation: 'FIC · G 45',
+    ),
+    BookCopy(
+      id: 201,
+      bookId: 2,
+      barcode: 'SF-000201',
+      status: CopyStatus.available,
+      condition: CopyCondition.newCondition,
+      shelfLocation: 'NAT · K 12',
+    ),
+    BookCopy(
+      id: 202,
+      bookId: 2,
+      barcode: 'SF-000202',
+      status: CopyStatus.available,
+      condition: CopyCondition.good,
+      shelfLocation: 'NAT · K 12',
+    ),
+    BookCopy(
+      id: 301,
+      bookId: 3,
+      barcode: 'SF-000301',
+      status: CopyStatus.onLoan,
+      condition: CopyCondition.good,
+      shelfLocation: 'FIC · G 46',
+    ),
+    BookCopy(
+      id: 401,
+      bookId: 4,
+      barcode: 'SF-000401',
+      status: CopyStatus.maintenance,
+      condition: CopyCondition.poor,
+      shelfLocation: 'ESS · L 08',
+    ),
+    BookCopy(
+      id: 501,
+      bookId: 5,
+      barcode: 'SF-000501',
+      status: CopyStatus.available,
+      condition: CopyCondition.good,
+      shelfLocation: 'ESS · L 09',
+    ),
+  ];
+
+  Future<List<Book>> getBooks() async {
+    await Future<void>.delayed(_delay);
+    return List.unmodifiable(_books);
+  }
+
+  Future<Book> getBookDetails(int bookId) async {
+    await Future<void>.delayed(_delay);
+    for (final book in _books) {
+      if (book.id == bookId) return book;
+    }
+    throw const AppException('This book could not be found.');
+  }
+
+  Future<List<BookCopy>> getBookCopies(int bookId) async {
+    await Future<void>.delayed(_delay);
+    if (!_books.any((book) => book.id == bookId)) {
+      throw const AppException('This book could not be found.');
+    }
+    return List.unmodifiable(_copies.where((copy) => copy.bookId == bookId));
+  }
+
+  Future<BookCopy> getCopy(int copyId) async {
+    await Future<void>.delayed(_delay);
+    for (final copy in _copies) {
+      if (copy.id == copyId) return copy;
+    }
+    throw const AppException('This copy could not be found.');
+  }
+}

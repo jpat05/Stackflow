@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/error_view.dart';
@@ -8,6 +9,8 @@ import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../features/books/presentation/screens/book_details_screen.dart';
 import '../../features/books/presentation/screens/books_screen.dart';
+import '../../features/books/domain/repositories/books_repository.dart';
+import '../../features/books/presentation/viewmodels/book_details_viewmodel.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/loans/presentation/screens/loan_registration_screen.dart';
 import '../../features/loans/presentation/screens/loans_screen.dart';
@@ -70,13 +73,23 @@ abstract final class AppRouter {
                   routes: [
                     GoRoute(
                       path: ':bookId',
-                      builder: (context, state) => BookDetailsScreen(
-                        bookId:
-                            int.tryParse(
-                              state.pathParameters['bookId'] ?? '',
-                            ) ??
-                            0,
-                      ),
+                      builder: (context, state) {
+                        final bookId = int.tryParse(
+                          state.pathParameters['bookId'] ?? '',
+                        );
+                        if (bookId == null || bookId < 1) {
+                          return const _RouteErrorScreen(
+                            message: 'The book identifier is invalid.',
+                          );
+                        }
+                        return ChangeNotifierProvider<BookDetailsViewModel>(
+                          create: (context) => BookDetailsViewModel(
+                            context.read<BooksRepository>(),
+                            bookId,
+                          )..load(),
+                          child: BookDetailsScreen(bookId: bookId),
+                        );
+                      },
                     ),
                   ],
                 ),
