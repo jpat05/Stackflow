@@ -13,6 +13,11 @@ import '../../features/loans/data/datasources/fake_loans_data_source.dart';
 import '../../features/loans/data/repositories/fake_loans_repository.dart';
 import '../../features/loans/domain/repositories/loans_repository.dart';
 import '../../features/loans/presentation/viewmodels/loans_viewmodel.dart';
+import '../../features/profile/data/datasources/fake_profile_data_source.dart';
+import '../../features/profile/data/repositories/fake_profile_repository.dart';
+import '../../features/profile/domain/repositories/profile_repository.dart';
+import '../../features/profile/presentation/viewmodels/profile_viewmodel.dart';
+import '../../features/profile/presentation/viewmodels/settings_viewmodel.dart';
 
 /// Composition root for application-wide dependencies.
 abstract final class AppProviders {
@@ -48,6 +53,18 @@ abstract final class AppProviders {
         context.read<LoansRepository>(),
         context.read<BooksRepository>(),
       )..loadLoans(context.read<AuthViewModel>().user),
+    ),
+    Provider<FakeProfileDataSource>(create: (_) => FakeProfileDataSource()),
+    Provider<ProfileRepository>(
+      create: (context) =>
+          FakeProfileRepository(context.read<FakeProfileDataSource>()),
+    ),
+    ChangeNotifierProvider<ProfileViewModel>(
+      create: (context) => ProfileViewModel(context.read<ProfileRepository>()),
+    ),
+    ChangeNotifierProvider<SettingsViewModel>(
+      create: (context) =>
+          SettingsViewModel(context.read<ProfileRepository>())..load(),
     ),
   ];
 }
