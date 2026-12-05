@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// Paleta de Stackflow: tinta azul profunda, papel frío y un acento latón.
-///
-/// El latón se usa con mesura (estados seleccionados y acciones destacadas);
-/// el resto de la interfaz descansa sobre la tinta y el papel.
 abstract final class AppColors {
+  // Paleta principal
   static const ink = Color(0xFF1C2A4D);
   static const inkDeep = Color(0xFF111B36);
   static const inkSoft = Color(0xFF2F4170);
@@ -25,4 +23,12 @@ abstract final class AppColors {
   static const warning = Color(0xFFB7791F);
   static const danger = Color(0xFFC8433A);
   static const info = Color(0xFF3466D6);
+
+  // Compatibilidad con las pantallas existentes
+  static const forest = ink;
+  static const ochre = brass;
+  static const ivory = paper;
+  static const ivoryDeep = paperDeep;
+  static const charcoal = slate;
+  static const charcoalSoft = slateSoft;
 }

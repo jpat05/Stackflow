@@ -129,7 +129,9 @@ class _BookIntroduction extends StatelessWidget {
       if (book.languageCode != null) book.languageCode!.toUpperCase(),
     ];
     final canBorrow = availableCopies > 0;
-    final availabilityColor = canBorrow ? AppColors.success : AppColors.slateSoft;
+    final availabilityColor = canBorrow
+        ? AppColors.success
+        : AppColors.slateSoft;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,10 +218,7 @@ class _BookIntroduction extends StatelessWidget {
         ],
         if (book.isbn13 != null) ...[
           const SizedBox(height: 18),
-          Text(
-            'ISBN-13  ${book.isbn13}',
-            style: theme.textTheme.labelMedium,
-          ),
+          Text('ISBN-13  ${book.isbn13}', style: theme.textTheme.labelMedium),
         ],
       ],
     );

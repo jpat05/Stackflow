@@ -44,8 +44,7 @@ class _BooksScreenState extends State<BooksScreen> {
                 children: [
                   const SectionHeader(
                     title: 'Catálogo',
-                    subtitle:
-                        'Encuentra un título y revisa la disponibilidad de sus ejemplares.',
+                    subtitle: 'Encuentra un título y revisa la disponibilidad de sus ejemplares.',
                   ),
                   const SizedBox(height: 18),
                   TextField(
@@ -150,7 +149,10 @@ class _BookCard extends StatelessWidget {
     final radius = BorderRadius.circular(24);
 
     return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: radius, boxShadow: AppShadows.soft),
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: AppShadows.soft,
+      ),
       child: Material(
         color: AppColors.white,
         shape: RoundedRectangleBorder(

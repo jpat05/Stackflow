@@ -45,20 +45,31 @@ class _SignInScreenState extends State<SignInScreen> {
 
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Ingresa tu correo electrónico.';
+
+    if (email.isEmpty) {
+      return 'Ingresa tu correo electrónico.';
+    }
 
     final pattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-    if (!pattern.hasMatch(email)) return 'Ingresa un correo electrónico válido.';
+
+    if (!pattern.hasMatch(email)) {
+      return 'Ingresa un correo electrónico válido.';
+    }
 
     return null;
   }
 
   String? _validatePassword(String? value) {
     final password = value ?? '';
-    if (password.isEmpty) return 'Ingresa tu contraseña.';
+
+    if (password.isEmpty) {
+      return 'Ingresa tu contraseña.';
+    }
+
     if (password.length < 8) {
       return 'La contraseña debe tener al menos 8 caracteres.';
     }
+
     return null;
   }
 
@@ -98,6 +109,7 @@ class _SignInScreenState extends State<SignInScreen> {
             Consumer<AuthViewModel>(
               builder: (context, auth, _) {
                 final message = auth.errorMessage;
+
                 return AnimatedSwitcher(
                   duration: const Duration(milliseconds: 180),
                   child: message == null

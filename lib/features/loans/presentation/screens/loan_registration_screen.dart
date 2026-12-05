@@ -89,8 +89,7 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
     if (viewModel.availableCopies.isEmpty) {
       return EmptyState(
         title: 'Sin ejemplares disponibles',
-        message:
-            'Todos los ejemplares están prestados o no disponibles. Inténtalo más tarde.',
+        message: 'Todos los ejemplares están prestados o no disponibles. Inténtalo más tarde.',
         icon: Icons.event_busy_outlined,
         action: TextButton.icon(
           onPressed: () => context.pop(),
@@ -164,7 +163,8 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
               onChanged: viewModel.state == LoanRegistrationState.submitting
                   ? null
                   : (value) => setState(() => _selectedMemberId = value),
-              validator: (value) => value == null ? 'Selecciona un socio.' : null,
+              validator: (value) =>
+                  value == null ? 'Selecciona un socio.' : null,
             ),
           ],
           const SizedBox(height: 16),

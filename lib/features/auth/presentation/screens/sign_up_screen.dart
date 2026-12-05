@@ -60,7 +60,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (email.isEmpty) return 'Ingresa tu correo electrónico.';
 
     final pattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-    if (!pattern.hasMatch(email)) return 'Ingresa un correo electrónico válido.';
+    if (!pattern.hasMatch(email)) {
+      return 'Ingresa un correo electrónico válido.';
+    }
 
     return null;
   }
@@ -87,8 +89,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Crea tu cuenta',
-      subtitle:
-          'Regístrate como socio para pedir libros prestados y seguir tus lecturas.',
+      subtitle: 'Regístrate como socio para pedir libros prestados y seguir tus lecturas.',
       form: Form(
         key: _formKey,
         child: Column(

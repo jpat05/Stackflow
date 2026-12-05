@@ -150,12 +150,18 @@ class _MobileHero extends StatelessWidget {
             Positioned(
               top: -60,
               right: -50,
-              child: _Ring(size: 220, color: AppColors.brass.withValues(alpha: 0.5)),
+              child: _Ring(
+                size: 220,
+                color: AppColors.brass.withValues(alpha: 0.5),
+              ),
             ),
             Positioned(
               top: 30,
               right: 20,
-              child: _Ring(size: 90, color: AppColors.white.withValues(alpha: 0.14)),
+              child: _Ring(
+                size: 90,
+                color: AppColors.white.withValues(alpha: 0.14),
+              ),
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(28, topInset + 28, 28, 36),
@@ -205,17 +211,26 @@ class _BrandPanel extends StatelessWidget {
             Positioned(
               top: -110,
               right: -90,
-              child: _Ring(size: 380, color: AppColors.brass.withValues(alpha: 0.45)),
+              child: _Ring(
+                size: 380,
+                color: AppColors.brass.withValues(alpha: 0.45),
+              ),
             ),
             Positioned(
               top: 40,
               right: 30,
-              child: _Ring(size: 150, color: AppColors.white.withValues(alpha: 0.12)),
+              child: _Ring(
+                size: 150,
+                color: AppColors.white.withValues(alpha: 0.12),
+              ),
             ),
             Positioned(
               bottom: -160,
               left: -120,
-              child: _Ring(size: 420, color: AppColors.white.withValues(alpha: 0.08)),
+              child: _Ring(
+                size: 420,
+                color: AppColors.white.withValues(alpha: 0.08),
+              ),
             ),
             SafeArea(
               child: LayoutBuilder(
@@ -275,8 +290,7 @@ class _BrandPanel extends StatelessWidget {
                                 const SizedBox(height: 16),
                                 const _FeatureLine(
                                   icon: Icons.people_alt_rounded,
-                                  text:
-                                      'Socios, roles y políticas en un solo lugar',
+                                  text: 'Socios, roles y políticas en un solo lugar',
                                 ),
                               ],
                             ),
@@ -319,9 +333,8 @@ class _FeatureLine extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.white.withValues(alpha: 0.86),
-            ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: AppColors.white.withValues(alpha: 0.86)),
           ),
         ),
       ],

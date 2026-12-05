@@ -62,9 +62,7 @@ abstract final class AppTheme {
         hintStyle: textTheme.bodyMedium?.copyWith(
           color: AppColors.slateSoft.withValues(alpha: 0.7),
         ),
-        labelStyle: textTheme.bodyMedium?.copyWith(
-          color: AppColors.slateSoft,
-        ),
+        labelStyle: textTheme.bodyMedium?.copyWith(color: AppColors.slateSoft),
         floatingLabelStyle: textTheme.bodySmall?.copyWith(
           color: AppColors.ink,
           fontWeight: FontWeight.w700,

@@ -56,7 +56,9 @@ class _LoansScreenState extends State<LoansScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SectionHeader(
-                    title: isStaff ? 'Circulación de la biblioteca' : 'Tus préstamos',
+                    title: isStaff
+                        ? 'Circulación de la biblioteca'
+                        : 'Tus préstamos',
                     subtitle: isStaff
                         ? 'Revisa la actividad de los socios y gestiona las devoluciones.'
                         : 'Controla las fechas de devolución y tu historial de lectura.',

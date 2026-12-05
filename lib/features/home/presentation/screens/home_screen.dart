@@ -188,7 +188,9 @@ class _HeroPanel extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isStaff ? 'LIBRARY AT A GLANCE' : 'THIS WEEK IN THE LIBRARY',
+                    isStaff
+                        ? 'LIBRARY AT A GLANCE'
+                        : 'THIS WEEK IN THE LIBRARY',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: AppColors.ochre,
                       letterSpacing: 2,
@@ -219,12 +221,15 @@ class _HeroPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: 22),
                   FilledButton.icon(
-                    onPressed: () => context.go(isStaff ? '/loans/new' : '/books'),
+                    onPressed: () =>
+                        context.go(isStaff ? '/loans/new' : '/books'),
                     icon: Icon(
                       isStaff ? Icons.add_rounded : Icons.menu_book_rounded,
                       size: 18,
                     ),
-                    label: Text(isStaff ? 'Register a loan' : 'Browse the catalog'),
+                    label: Text(
+                      isStaff ? 'Register a loan' : 'Browse the catalog',
+                    ),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.ochre,
                       foregroundColor: AppColors.charcoal,
@@ -304,243 +309,245 @@ class _QuickAccess extends StatelessWidget {
   }
 }
 
-  class _LibraryOverview extends StatelessWidget {
-    const _LibraryOverview({
-      required this.books,
-      required this.loans,
-      required this.isStaff,
-    });
+class _LibraryOverview extends StatelessWidget {
+  const _LibraryOverview({
+    required this.books,
+    required this.loans,
+    required this.isStaff,
+  });
 
-    final BooksViewModel books;
-    final LoansViewModel loans;
-    final bool isStaff;
+  final BooksViewModel books;
+  final LoansViewModel loans;
+  final bool isStaff;
 
-    @override
-    Widget build(BuildContext context) {
-      if (loans.state == LoansLoadState.error) {
-        return SizedBox(
-          height: 280,
-          child: ErrorView(
-            title: 'Loan summary unavailable',
-            message: loans.errorMessage ?? 'The summary could not be loaded.',
-            onRetry: () => loans.loadLoans(
-              context.read<AuthViewModel>().user,
-              force: true,
-            ),
-          ),
-        );
-      }
-
-      final activeLoans = loans.allItems
-          .where((item) => item.loan.status == LoanStatus.active)
-          .toList(growable: false);
-      final overdueCount = activeLoans.where((item) => item.loan.isOverdue).length;
-      final dueSoonCount = activeLoans.where((item) {
-        final remaining = item.loan.dueAt.difference(DateTime.now());
-        return !item.loan.isOverdue && remaining <= const Duration(days: 3);
-      }).length;
-      final isLoading =
-          loans.state == LoansLoadState.initial ||
-          loans.state == LoansLoadState.loading ||
-          books.state == BooksLoadState.initial ||
-          books.state == BooksLoadState.loading;
-
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionHeader(
-            title: isStaff ? 'Library at a glance' : 'Your library today',
-            subtitle: isStaff
-                ? 'A quick view of the catalog and circulation.'
-                : 'A quick view of your catalog and circulation.',
-          ),
-          const SizedBox(height: 12),
-          if (isLoading)
-            const LinearProgressIndicator(minHeight: 3)
-          else
-            LayoutBuilder(
-              builder: (context, constraints) {
-                const gap = 10.0;
-                final columns = constraints.maxWidth >= 720 ? 4 : 2;
-                final width =
-                    (constraints.maxWidth - gap * (columns - 1)) / columns;
-                return Wrap(
-                  spacing: gap,
-                  runSpacing: gap,
-                  children: [
-                    _SummaryCard(
-                      width: width,
-                      label: 'Catalog titles',
-                      value: '${books.books.length}',
-                      icon: Icons.menu_book_rounded,
-                    ),
-                    _SummaryCard(
-                      width: width,
-                      label: 'Active loans',
-                      value: '${activeLoans.length}',
-                      icon: Icons.bookmark_added_outlined,
-                    ),
-                    _SummaryCard(
-                      width: width,
-                      label: 'Due in 3 days',
-                      value: '$dueSoonCount',
-                      icon: Icons.event_outlined,
-                      accent: AppColors.warning,
-                    ),
-                    _SummaryCard(
-                      width: width,
-                      label: 'Overdue',
-                      value: '$overdueCount',
-                      icon: Icons.notification_important_outlined,
-                      accent: overdueCount == 0
-                          ? AppColors.success
-                          : AppColors.danger,
-                    ),
-                  ],
-                );
-              },
-            ),
-          const SizedBox(height: 20),
-          SectionHeader(
-            title: isStaff ? 'Active circulation' : 'Recently borrowed',
-            subtitle: isStaff
-                ? 'Current loans and upcoming return dates.'
-                : 'Your current reading and return dates.',
-            actionLabel: 'All loans',
-            onAction: () => context.go('/loans'),
-          ),
-          const SizedBox(height: 10),
-          if (loans.state == LoansLoadState.loading ||
-              loans.state == LoansLoadState.initial)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.all(18),
-                child: CircularProgressIndicator(),
-              ),
-            )
-          else if (activeLoans.isEmpty)
-            const SizedBox(
-              height: 180,
-              child: EmptyState(
-                title: 'No active loans',
-                message: 'Your next favorite book is waiting in the catalog.',
-                icon: Icons.auto_stories_outlined,
-              ),
-            )
-          else
-            for (final item in activeLoans.take(3)) ...[
-              _RecentLoanCard(
-                title: item.book.title,
-                copyLabel: item.copy.barcode,
-                dueAt: item.loan.dueAt,
-                isOverdue: item.loan.isOverdue,
-                onTap: () => context.push('/loans/${item.loan.id}'),
-              ),
-              const SizedBox(height: 8),
-            ],
-        ],
-      );
-    }
-  }
-
-  class _SummaryCard extends StatelessWidget {
-    const _SummaryCard({
-      required this.width,
-      required this.label,
-      required this.value,
-      required this.icon,
-      this.accent = AppColors.forest,
-    });
-
-    final double width;
-    final String label;
-    final String value;
-    final IconData icon;
-    final Color accent;
-
-    @override
-    Widget build(BuildContext context) {
-      final theme = Theme.of(context);
+  @override
+  Widget build(BuildContext context) {
+    if (loans.state == LoansLoadState.error) {
       return SizedBox(
-        width: width,
-        child: AppCard(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Icon(icon, size: 22, color: accent),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(value, style: theme.textTheme.headlineSmall),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        height: 280,
+        child: ErrorView(
+          title: 'Loan summary unavailable',
+          message: loans.errorMessage ?? 'The summary could not be loaded.',
+          onRetry: () =>
+              loans.loadLoans(context.read<AuthViewModel>().user, force: true),
         ),
       );
     }
+
+    final activeLoans = loans.allItems
+        .where((item) => item.loan.status == LoanStatus.active)
+        .toList(growable: false);
+    final overdueCount = activeLoans
+        .where((item) => item.loan.isOverdue)
+        .length;
+    final dueSoonCount = activeLoans.where((item) {
+      final remaining = item.loan.dueAt.difference(DateTime.now());
+      return !item.loan.isOverdue && remaining <= const Duration(days: 3);
+    }).length;
+    final isLoading =
+        loans.state == LoansLoadState.initial ||
+        loans.state == LoansLoadState.loading ||
+        books.state == BooksLoadState.initial ||
+        books.state == BooksLoadState.loading;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(
+          title: isStaff ? 'Library at a glance' : 'Your library today',
+          subtitle: isStaff
+              ? 'A quick view of the catalog and circulation.'
+              : 'A quick view of your catalog and circulation.',
+        ),
+        const SizedBox(height: 12),
+        if (isLoading)
+          const LinearProgressIndicator(minHeight: 3)
+        else
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const gap = 10.0;
+              final columns = constraints.maxWidth >= 720 ? 4 : 2;
+              final width =
+                  (constraints.maxWidth - gap * (columns - 1)) / columns;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  _SummaryCard(
+                    width: width,
+                    label: 'Catalog titles',
+                    value: '${books.books.length}',
+                    icon: Icons.menu_book_rounded,
+                  ),
+                  _SummaryCard(
+                    width: width,
+                    label: 'Active loans',
+                    value: '${activeLoans.length}',
+                    icon: Icons.bookmark_added_outlined,
+                  ),
+                  _SummaryCard(
+                    width: width,
+                    label: 'Due in 3 days',
+                    value: '$dueSoonCount',
+                    icon: Icons.event_outlined,
+                    accent: AppColors.warning,
+                  ),
+                  _SummaryCard(
+                    width: width,
+                    label: 'Overdue',
+                    value: '$overdueCount',
+                    icon: Icons.notification_important_outlined,
+                    accent: overdueCount == 0
+                        ? AppColors.success
+                        : AppColors.danger,
+                  ),
+                ],
+              );
+            },
+          ),
+        const SizedBox(height: 20),
+        SectionHeader(
+          title: isStaff ? 'Active circulation' : 'Recently borrowed',
+          subtitle: isStaff
+              ? 'Current loans and upcoming return dates.'
+              : 'Your current reading and return dates.',
+          actionLabel: 'All loans',
+          onAction: () => context.go('/loans'),
+        ),
+        const SizedBox(height: 10),
+        if (loans.state == LoansLoadState.loading ||
+            loans.state == LoansLoadState.initial)
+          const Center(
+            child: Padding(
+              padding: EdgeInsets.all(18),
+              child: CircularProgressIndicator(),
+            ),
+          )
+        else if (activeLoans.isEmpty)
+          const SizedBox(
+            height: 180,
+            child: EmptyState(
+              title: 'No active loans',
+              message: 'Your next favorite book is waiting in the catalog.',
+              icon: Icons.auto_stories_outlined,
+            ),
+          )
+        else
+          for (final item in activeLoans.take(3)) ...[
+            _RecentLoanCard(
+              title: item.book.title,
+              copyLabel: item.copy.barcode,
+              dueAt: item.loan.dueAt,
+              isOverdue: item.loan.isOverdue,
+              onTap: () => context.push('/loans/${item.loan.id}'),
+            ),
+            const SizedBox(height: 8),
+          ],
+      ],
+    );
   }
+}
 
-  class _RecentLoanCard extends StatelessWidget {
-    const _RecentLoanCard({
-      required this.title,
-      required this.copyLabel,
-      required this.dueAt,
-      required this.isOverdue,
-      required this.onTap,
-    });
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({
+    required this.width,
+    required this.label,
+    required this.value,
+    required this.icon,
+    this.accent = AppColors.forest,
+  });
 
-    final String title;
-    final String copyLabel;
-    final DateTime dueAt;
-    final bool isOverdue;
-    final VoidCallback onTap;
+  final double width;
+  final String label;
+  final String value;
+  final IconData icon;
+  final Color accent;
 
-    @override
-    Widget build(BuildContext context) {
-      return AppCard(
-        onTap: onTap,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      width: width,
+      child: AppCard(
+        padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            const Icon(Icons.menu_book_rounded, color: AppColors.forest),
+            Icon(icon, size: 22, color: accent),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: 2),
+                  Text(value, style: theme.textTheme.headlineSmall),
                   Text(
-                    '$copyLabel · Due ${_formatDate(dueAt)}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: isOverdue ? AppColors.danger : AppColors.charcoalSoft,
-                    ),
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall,
                   ),
                 ],
               ),
             ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: isOverdue ? AppColors.danger : AppColors.charcoalSoft,
-            ),
           ],
         ),
-      );
-    }
+      ),
+    );
   }
+}
 
-  String _formatDate(DateTime date) =>
-      '${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}/${date.year}';
+class _RecentLoanCard extends StatelessWidget {
+  const _RecentLoanCard({
+    required this.title,
+    required this.copyLabel,
+    required this.dueAt,
+    required this.isOverdue,
+    required this.onTap,
+  });
+
+  final String title;
+  final String copyLabel;
+  final DateTime dueAt;
+  final bool isOverdue;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      child: Row(
+        children: [
+          const Icon(Icons.menu_book_rounded, color: AppColors.forest),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 2),
+                Text(
+                  '$copyLabel · Due ${_formatDate(dueAt)}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: isOverdue
+                        ? AppColors.danger
+                        : AppColors.charcoalSoft,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            Icons.chevron_right_rounded,
+            color: isOverdue ? AppColors.danger : AppColors.charcoalSoft,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _formatDate(DateTime date) =>
+    '${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}/${date.year}';
 
 class _QuickCard extends StatelessWidget {
   const _QuickCard({required this.item});
