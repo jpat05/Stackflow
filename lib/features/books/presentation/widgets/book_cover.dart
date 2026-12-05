@@ -58,7 +58,7 @@ class BookCover extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'STACKFLOW  ·  EDITIONS',
+                    'STACKFLOW  ·  EDICIONES',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(

@@ -44,10 +44,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final loans = context.watch<LoansViewModel>();
     final hour = DateTime.now().hour;
     final greeting = hour < 12
-        ? 'Good morning'
+        ? 'Buenos días'
         : hour < 18
-        ? 'Good afternoon'
-        : 'Good evening';
+        ? 'Buenas tardes'
+        : 'Buenas noches';
 
     return Scaffold(
       body: SafeArea(
@@ -62,7 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _HomeHeader(greeting: greeting, user: user),
                   const SizedBox(height: 24),
                   _HeroPanel(
-                    firstName: user?.firstName ?? 'Reader',
+                    firstName: user?.firstName ?? 'Lector',
                     isStaff: user?.role.isLibrarianOrAdmin ?? false,
                   ),
                   const SizedBox(height: 28),
@@ -73,8 +73,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 28),
                   const SectionHeader(
-                    title: 'Quick access',
-                    subtitle: 'Your most-used library destinations',
+                    title: 'Accesos rápidos',
+                    subtitle: 'Tus destinos más usados de la biblioteca',
                   ),
                   const SizedBox(height: 12),
                   _QuickAccess(isStaff: user?.role.isLibrarianOrAdmin ?? false),
@@ -117,12 +117,12 @@ class _HomeHeader extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                '${user?.firstName ?? 'Reader'}, welcome back.',
+                '${user?.firstName ?? 'Lector'}, bienvenido de nuevo.',
                 style: theme.textTheme.headlineMedium,
               ),
               const SizedBox(height: 4),
               Text(
-                'Here is the shape of your library today.',
+                'Así está tu biblioteca hoy.',
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -130,7 +130,7 @@ class _HomeHeader extends StatelessWidget {
         ),
         const SizedBox(width: 16),
         Tooltip(
-          message: user?.fullName ?? 'Stackflow reader',
+          message: user?.fullName ?? 'Lector de Stackflow',
           child: Container(
             width: 48,
             height: 48,
@@ -188,7 +188,7 @@ class _HeroPanel extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isStaff ? 'LIBRARY AT A GLANCE' : 'THIS WEEK IN THE LIBRARY',
+                    isStaff ? 'RESUMEN DE LA BIBLIOTECA' : 'ESTA SEMANA EN LA BIBLIOTECA',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: AppColors.ochre,
                       letterSpacing: 2,
@@ -198,8 +198,8 @@ class _HeroPanel extends StatelessWidget {
                   const SizedBox(height: 12),
                   Text(
                     isStaff
-                        ? 'Welcome back, $firstName.'
-                        : 'Find your next read, $firstName.',
+                        ? 'Bienvenido de nuevo, $firstName.'
+                        : 'Encuentra tu próxima lectura, $firstName.',
                     style: theme.textTheme.displaySmall?.copyWith(
                       color: AppColors.ivory,
                     ),
@@ -209,8 +209,8 @@ class _HeroPanel extends StatelessWidget {
                     constraints: const BoxConstraints(maxWidth: 520),
                     child: Text(
                       isStaff
-                          ? 'Review circulation activity or register a loan for a member.'
-                          : 'Browse new arrivals, check availability and borrow in a few taps.',
+                          ? 'Revisa la actividad de circulación o registra un préstamo para un miembro.'
+                          : 'Explora las novedades, revisa la disponibilidad y pide prestado en pocos toques.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: AppColors.ivory.withValues(alpha: 0.76),
                         height: 1.55,
@@ -224,7 +224,7 @@ class _HeroPanel extends StatelessWidget {
                       isStaff ? Icons.add_rounded : Icons.menu_book_rounded,
                       size: 18,
                     ),
-                    label: Text(isStaff ? 'Register a loan' : 'Browse the catalog'),
+                    label: Text(isStaff ? 'Registrar un préstamo' : 'Explorar el catálogo'),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.ochre,
                       foregroundColor: AppColors.charcoal,
@@ -255,26 +255,26 @@ class _QuickAccess extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       const _QuickItem(
-        title: 'Catalog',
-        subtitle: 'Browse books',
+        title: 'Catálogo',
+        subtitle: 'Explorar libros',
         icon: Icons.menu_book_rounded,
         route: '/books',
       ),
       _QuickItem(
-        title: 'Loans',
-        subtitle: isStaff ? 'Library circulation' : 'Your loans and returns',
+        title: 'Préstamos',
+        subtitle: isStaff ? 'Circulación de la biblioteca' : 'Tus préstamos y devoluciones',
         icon: Icons.swap_horiz_rounded,
         route: '/loans',
       ),
       const _QuickItem(
-        title: 'Profile',
-        subtitle: 'Your account',
+        title: 'Perfil',
+        subtitle: 'Tu cuenta',
         icon: Icons.person_outline_rounded,
         route: '/profile',
       ),
       const _QuickItem(
-        title: 'Settings',
-        subtitle: 'Library policy',
+        title: 'Ajustes',
+        subtitle: 'Política de la biblioteca',
         icon: Icons.tune_rounded,
         route: '/profile/settings',
       ),
@@ -321,8 +321,8 @@ class _QuickAccess extends StatelessWidget {
         return SizedBox(
           height: 280,
           child: ErrorView(
-            title: 'Loan summary unavailable',
-            message: loans.errorMessage ?? 'The summary could not be loaded.',
+            title: 'Resumen de préstamos no disponible',
+            message: loans.errorMessage ?? 'No se pudo cargar el resumen.',
             onRetry: () => loans.loadLoans(
               context.read<AuthViewModel>().user,
               force: true,
@@ -349,10 +349,10 @@ class _QuickAccess extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SectionHeader(
-            title: isStaff ? 'Library at a glance' : 'Your library today',
+            title: isStaff ? 'La biblioteca en resumen' : 'Tu biblioteca hoy',
             subtitle: isStaff
-                ? 'A quick view of the catalog and circulation.'
-                : 'A quick view of your catalog and circulation.',
+                ? 'Una vista rápida del catálogo y la circulación.'
+                : 'Una vista rápida de tu catálogo y circulación.',
           ),
           const SizedBox(height: 12),
           if (isLoading)
@@ -370,26 +370,26 @@ class _QuickAccess extends StatelessWidget {
                   children: [
                     _SummaryCard(
                       width: width,
-                      label: 'Catalog titles',
+                      label: 'Títulos del catálogo',
                       value: '${books.books.length}',
                       icon: Icons.menu_book_rounded,
                     ),
                     _SummaryCard(
                       width: width,
-                      label: 'Active loans',
+                      label: 'Préstamos activos',
                       value: '${activeLoans.length}',
                       icon: Icons.bookmark_added_outlined,
                     ),
                     _SummaryCard(
                       width: width,
-                      label: 'Due in 3 days',
+                      label: 'Vencen en 3 días',
                       value: '$dueSoonCount',
                       icon: Icons.event_outlined,
                       accent: AppColors.warning,
                     ),
                     _SummaryCard(
                       width: width,
-                      label: 'Overdue',
+                      label: 'Vencidos',
                       value: '$overdueCount',
                       icon: Icons.notification_important_outlined,
                       accent: overdueCount == 0
@@ -402,11 +402,11 @@ class _QuickAccess extends StatelessWidget {
             ),
           const SizedBox(height: 20),
           SectionHeader(
-            title: isStaff ? 'Active circulation' : 'Recently borrowed',
+            title: isStaff ? 'Circulación activa' : 'Préstamos recientes',
             subtitle: isStaff
-                ? 'Current loans and upcoming return dates.'
-                : 'Your current reading and return dates.',
-            actionLabel: 'All loans',
+                ? 'Préstamos actuales y próximas fechas de devolución.'
+                : 'Tu lectura actual y fechas de devolución.',
+            actionLabel: 'Todos los préstamos',
             onAction: () => context.go('/loans'),
           ),
           const SizedBox(height: 10),
@@ -422,8 +422,8 @@ class _QuickAccess extends StatelessWidget {
             const SizedBox(
               height: 180,
               child: EmptyState(
-                title: 'No active loans',
-                message: 'Your next favorite book is waiting in the catalog.',
+                title: 'No hay préstamos activos',
+                message: 'Tu próximo libro favorito te espera en el catálogo.',
                 icon: Icons.auto_stories_outlined,
               ),
             )
@@ -521,7 +521,7 @@ class _QuickAccess extends StatelessWidget {
                   Text(title, style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(height: 2),
                   Text(
-                    '$copyLabel · Due ${_formatDate(dueAt)}',
+                    '$copyLabel · Vence el ${_formatDate(dueAt)}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: isOverdue ? AppColors.danger : AppColors.charcoalSoft,
                     ),
@@ -612,7 +612,7 @@ class _QuotePanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'A library is not a luxury but one of the necessities of life.',
+                  'Una biblioteca no es un lujo, sino una de las necesidades de la vida.',
                   style: theme.textTheme.bodyLarge?.copyWith(
                     fontStyle: FontStyle.italic,
                     height: 1.5,

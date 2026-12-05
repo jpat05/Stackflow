@@ -12,22 +12,22 @@ class AppShell extends StatelessWidget {
 
   static const _destinations = [
     _ShellDestination(
-      label: 'Home',
+      label: 'Inicio',
       icon: Icons.space_dashboard_outlined,
       selectedIcon: Icons.space_dashboard_rounded,
     ),
     _ShellDestination(
-      label: 'Books',
+      label: 'Libros',
       icon: Icons.menu_book_outlined,
       selectedIcon: Icons.menu_book_rounded,
     ),
     _ShellDestination(
-      label: 'Loans',
+      label: 'Préstamos',
       icon: Icons.swap_horiz_outlined,
       selectedIcon: Icons.swap_horiz_rounded,
     ),
     _ShellDestination(
-      label: 'Profile',
+      label: 'Perfil',
       icon: Icons.person_outline_rounded,
       selectedIcon: Icons.person_rounded,
     ),

@@ -190,7 +190,7 @@ class _BrandPanel extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'A calmer way\nto run a library.',
+                                  'Una forma más tranquila\nde gestionar una biblioteca.',
                                   style: theme.textTheme.displayMedium
                                       ?.copyWith(
                                         color: AppColors.ivory,
@@ -203,8 +203,8 @@ class _BrandPanel extends StatelessWidget {
                                     maxWidth: 430,
                                   ),
                                   child: Text(
-                                    'Catalog, circulation and members — gathered '
-                                    'in one considered workspace.',
+                                    'Catálogo, circulación y miembros, '
+                                    'reunidos en un solo espacio.',
                                     style: theme.textTheme.bodyLarge?.copyWith(
                                       color: AppColors.ivory.withValues(
                                         alpha: 0.76,
@@ -216,24 +216,24 @@ class _BrandPanel extends StatelessWidget {
                                 const SizedBox(height: 40),
                                 const _FeatureLine(
                                   icon: Icons.menu_book_rounded,
-                                  text: 'A catalog that reads like a magazine',
+                                  text: 'Un catálogo que se lee como una revista',
                                 ),
                                 const SizedBox(height: 16),
                                 const _FeatureLine(
                                   icon: Icons.swap_horiz_rounded,
-                                  text: 'Circulation without the paperwork',
+                                  text: 'Circulación sin papeleo',
                                 ),
                                 const SizedBox(height: 16),
                                 const _FeatureLine(
                                   icon: Icons.people_alt_rounded,
                                   text:
-                                      'Members, roles and policy in one place',
+                                      'Miembros, roles y políticas en un solo lugar',
                                 ),
                               ],
                             ),
                           ),
                           Text(
-                            'MODERN EDITORIAL · STACKFLOW',
+                            'EDITORIAL MODERNA · STACKFLOW',
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: AppColors.ivory.withValues(alpha: 0.5),
                               letterSpacing: 2,

@@ -52,7 +52,7 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
     final viewModel = context.watch<LoanRegistrationViewModel>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Register a loan')),
+      appBar: AppBar(title: const Text('Registrar un préstamo')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -67,7 +67,7 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
                 LoanRegistrationState.error => ErrorView(
                   message:
                       viewModel.errorMessage ??
-                      'Available copies could not be loaded.',
+                      'No se pudieron cargar los ejemplares disponibles.',
                   onRetry: viewModel.loadOptions,
                 ),
                 LoanRegistrationState.done => _RegistrationSuccess(
@@ -86,13 +86,13 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
   Widget _buildForm(LoanRegistrationViewModel viewModel) {
     if (viewModel.availableCopies.isEmpty) {
       return EmptyState(
-        title: 'No copies available',
-        message: 'Every copy is currently on loan or unavailable. Please try again later.',
+        title: 'No hay ejemplares disponibles',
+        message: 'Todos los ejemplares están prestados o no disponibles. Inténtalo más tarde.',
         icon: Icons.event_busy_outlined,
         action: TextButton.icon(
           onPressed: () => context.pop(),
           icon: const Icon(Icons.arrow_back_rounded),
-          label: const Text('Back to loans'),
+          label: const Text('Volver a préstamos'),
         ),
       );
     }
@@ -107,14 +107,14 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
       child: ListView(
         children: [
           Text(
-            'Choose a copy',
+            'Elige un ejemplar',
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 6),
           Text(
             viewModel.canChooseMember
-                ? 'Select an available copy and the member receiving it.'
-                : 'Select an available copy to borrow for your account.',
+                ? 'Selecciona un ejemplar disponible y el miembro que lo recibe.'
+                : 'Selecciona un ejemplar disponible para pedirlo con tu cuenta.',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 20),
@@ -122,7 +122,7 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
             initialValue: _selectedCopyId,
             isExpanded: true,
             decoration: const InputDecoration(
-              labelText: 'Available copy',
+              labelText: 'Ejemplar disponible',
               prefixIcon: Icon(Icons.qr_code_2_rounded),
             ),
             items: [
@@ -139,7 +139,7 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
                 ? null
                 : (value) => setState(() => _selectedCopyId = value),
             validator: (value) =>
-                value == null ? 'Select an available copy.' : null,
+                value == null ? 'Selecciona un ejemplar disponible.' : null,
           ),
           if (viewModel.canChooseMember) ...[
             const SizedBox(height: 16),
@@ -147,7 +147,7 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
               initialValue: _selectedMemberId,
               isExpanded: true,
               decoration: const InputDecoration(
-                labelText: 'Member',
+                labelText: 'Miembro',
                 prefixIcon: Icon(Icons.person_outline_rounded),
               ),
               items: [
@@ -160,7 +160,7 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
               onChanged: viewModel.state == LoanRegistrationState.submitting
                   ? null
                   : (value) => setState(() => _selectedMemberId = value),
-              validator: (value) => value == null ? 'Select a member.' : null,
+              validator: (value) => value == null ? 'Selecciona un miembro.' : null,
             ),
           ],
           const SizedBox(height: 16),
@@ -171,7 +171,7 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
             maxLength: 500,
             enabled: viewModel.state != LoanRegistrationState.submitting,
             decoration: const InputDecoration(
-              labelText: 'Notes (optional)',
+              labelText: 'Notas (opcional)',
               alignLabelWithHint: true,
               prefixIcon: Icon(Icons.notes_rounded),
             ),
@@ -194,8 +194,8 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'The standard loan period is 14 days. The due date will be '
-                    'shown in the loan details.',
+                    'El período de préstamo estándar es de 14 días. La fecha de '
+                    'vencimiento se mostrará en los detalles del préstamo.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
@@ -204,7 +204,7 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
           ),
           const SizedBox(height: 20),
           AppButton(
-            label: 'Confirm loan',
+            label: 'Confirmar préstamo',
             icon: Icons.check_rounded,
             expanded: true,
             isLoading: viewModel.state == LoanRegistrationState.submitting,
@@ -215,7 +215,7 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
             onPressed: viewModel.state == LoanRegistrationState.submitting
                 ? null
                 : () => context.pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
         ],
       ),
@@ -231,20 +231,20 @@ class _RegistrationSuccess extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EmptyState(
-      title: 'Loan registered',
-      message: 'The copy is now marked as on loan.',
+      title: 'Préstamo registrado',
+      message: 'El ejemplar ahora figura como prestado.',
       icon: Icons.task_alt_rounded,
       action: Column(
         children: [
           AppButton(
-            label: 'View loan',
+            label: 'Ver préstamo',
             icon: Icons.arrow_forward_rounded,
             onPressed: () => context.go('/loans/$loanId'),
           ),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => context.go('/loans'),
-            child: const Text('Back to loans'),
+            child: const Text('Volver a préstamos'),
           ),
         ],
       ),

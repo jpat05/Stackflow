@@ -5,8 +5,8 @@ enum LoanStatus {
   returned;
 
   String get label => switch (this) {
-    LoanStatus.active => 'Active',
-    LoanStatus.returned => 'Returned',
+    LoanStatus.active => 'Activo',
+    LoanStatus.returned => 'Devuelto',
   };
 }
 

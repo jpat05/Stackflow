@@ -31,8 +31,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String? _validateInteger(String? value, {bool allowZero = false}) {
     if (_positiveInteger(value, allowZero: allowZero) == null) {
       return allowZero
-          ? 'Enter a whole number greater than or equal to zero.'
-          : 'Enter a whole number greater than zero.';
+          ? 'Ingresa un número entero mayor o igual a cero.'
+          : 'Ingresa un número entero mayor que cero.';
     }
     return null;
   }
@@ -56,7 +56,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final saved = await viewModel.save(updated, user);
     if (!mounted || !saved) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Library settings saved.')));
+        .showSnackBar(const SnackBar(content: Text('Ajustes de la biblioteca guardados.')));
   }
 
   @override
@@ -66,7 +66,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final isAdmin = user?.role.isAdmin == true;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Library settings')),
+      appBar: AppBar(title: const Text('Ajustes de la biblioteca')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -77,7 +77,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               SettingsLoadState.error => ErrorView(
                 message:
                     viewModel.errorMessage ??
-                    'Library settings could not be loaded.',
+                    'No se pudieron cargar los ajustes de la biblioteca.',
                 onRetry: viewModel.load,
               ),
               SettingsLoadState.data || SettingsLoadState.saving =>
@@ -101,10 +101,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       children: [
         SectionHeader(
-          title: 'Circulation policy',
+          title: 'Política de circulación',
           subtitle: isAdmin
-              ? 'Changes apply to new loans across the library.'
-              : 'These values are managed by a library administrator.',
+              ? 'Los cambios se aplican a los nuevos préstamos de toda la biblioteca.'
+              : 'Estos valores los gestiona un administrador de la biblioteca.',
         ),
         const SizedBox(height: 16),
         AppCard(
@@ -115,7 +115,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 _PolicyField(
                   key: ValueKey('${formKey.value}-loan-period'),
-                  label: 'Loan period (days)',
+                  label: 'Plazo de préstamo (días)',
                   value: settings.loanPeriodDays,
                   enabled: isAdmin && !isSaving,
                   validator: _validateInteger,
@@ -123,7 +123,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 _PolicyField(
                   key: ValueKey('${formKey.value}-max-loans'),
-                  label: 'Maximum active loans',
+                  label: 'Máximo de préstamos activos',
                   value: settings.maxActiveLoans,
                   enabled: isAdmin && !isSaving,
                   validator: _validateInteger,
@@ -131,7 +131,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 _PolicyField(
                   key: ValueKey('${formKey.value}-max-renewals'),
-                  label: 'Maximum renewals',
+                  label: 'Máximo de renovaciones',
                   value: settings.maxRenewals,
                   enabled: isAdmin && !isSaving,
                   validator: (value) =>
@@ -140,7 +140,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 _PolicyField(
                   key: ValueKey('${formKey.value}-renewal-period'),
-                  label: 'Renewal period (days)',
+                  label: 'Plazo de renovación (días)',
                   value: settings.renewalPeriodDays,
                   enabled: isAdmin && !isSaving,
                   validator: _validateInteger,
@@ -148,7 +148,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 _PolicyField(
                   key: ValueKey('${formKey.value}-fine'),
-                  label: 'Fine per day (minor currency units)',
+                  label: 'Multa por día (unidades menores de moneda)',
                   value: settings.finePerDayCents,
                   enabled: isAdmin && !isSaving,
                   validator: (value) =>
@@ -157,7 +157,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 _PolicyField(
                   key: ValueKey('${formKey.value}-hold-expiry'),
-                  label: 'Hold expiry (hours)',
+                  label: 'Caducidad de reserva (horas)',
                   value: settings.holdExpiryHours,
                   enabled: isAdmin && !isSaving,
                   validator: _validateInteger,
@@ -172,15 +172,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   textCapitalization: TextCapitalization.characters,
                   maxLength: 3,
                   decoration: const InputDecoration(
-                    labelText: 'Currency code',
-                    helperText: 'Three-letter ISO currency code.',
+                    labelText: 'Código de moneda',
+                    helperText: 'Código de moneda ISO de tres letras.',
                     counterText: '',
                     prefixIcon: Icon(Icons.currency_exchange_rounded),
                   ),
                   validator: (value) {
                     if (value == null ||
                         !RegExp(r'^[A-Za-z]{3}$').hasMatch(value.trim())) {
-                      return 'Enter a three-letter currency code.';
+                      return 'Ingresa un código de moneda de tres letras.';
                     }
                     return null;
                   },
@@ -198,7 +198,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 if (isAdmin) ...[
                   const SizedBox(height: 18),
                   AppButton(
-                    label: 'Save settings',
+                    label: 'Guardar ajustes',
                     icon: Icons.save_outlined,
                     expanded: true,
                     isLoading: isSaving,
@@ -219,8 +219,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Last updated ${_formatDate(settings.updatedAt)}. '
-                  'Fines are stored in minor currency units (for example, cents).',
+                  'Última actualización: ${_formatDate(settings.updatedAt)}. '
+                  'Las multas se guardan en unidades menores de moneda (por ejemplo, centavos).',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -231,7 +231,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         TextButton.icon(
           onPressed: () => context.go('/profile'),
           icon: const Icon(Icons.arrow_back_rounded),
-          label: const Text('Back to profile'),
+          label: const Text('Volver al perfil'),
         ),
       ],
     );

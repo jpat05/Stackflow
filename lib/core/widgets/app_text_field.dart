@@ -67,7 +67,7 @@ class _AppTextFieldState extends State<AppTextField> {
             : Icon(widget.prefixIcon, size: 20),
         suffixIcon: widget.obscureText
             ? IconButton(
-                tooltip: _obscure ? 'Show password' : 'Hide password',
+                tooltip: _obscure ? 'Mostrar contraseña' : 'Ocultar contraseña',
                 onPressed: () => setState(() => _obscure = !_obscure),
                 icon: Icon(
                   _obscure

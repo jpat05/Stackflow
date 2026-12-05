@@ -8,9 +8,9 @@ class ErrorView extends StatelessWidget {
   const ErrorView({
     super.key,
     required this.message,
-    this.title = 'Something went wrong',
+    this.title = 'Algo salió mal',
     this.onRetry,
-    this.retryLabel = 'Try again',
+    this.retryLabel = 'Reintentar',
     this.icon = Icons.wifi_off_rounded,
   });
 

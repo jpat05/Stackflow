@@ -7,9 +7,9 @@ enum UserRole {
   admin;
 
   String get label => switch (this) {
-    UserRole.member => 'Member',
-    UserRole.librarian => 'Librarian',
-    UserRole.admin => 'Admin',
+    UserRole.member => 'Miembro',
+    UserRole.librarian => 'Bibliotecario',
+    UserRole.admin => 'Administrador',
   };
 
   bool get isLibrarianOrAdmin =>
@@ -25,9 +25,9 @@ enum UserStatus {
   inactive;
 
   String get label => switch (this) {
-    UserStatus.active => 'Active',
-    UserStatus.suspended => 'Suspended',
-    UserStatus.inactive => 'Inactive',
+    UserStatus.active => 'Activo',
+    UserStatus.suspended => 'Suspendido',
+    UserStatus.inactive => 'Inactivo',
   };
 }
 
@@ -50,7 +50,7 @@ class AppUser {
 
   String get firstName {
     final parts = fullName.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return 'Reader';
+    if (parts.isEmpty || parts.first.isEmpty) return 'Lector';
     return parts.first;
   }
 

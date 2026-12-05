@@ -32,7 +32,7 @@ class _BooksScreenState extends State<BooksScreen> {
     final viewModel = context.watch<BooksViewModel>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Books')),
+      appBar: AppBar(title: const Text('Libros')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -43,8 +43,8 @@ class _BooksScreenState extends State<BooksScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SectionHeader(
-                    title: 'The catalog',
-                    subtitle: 'Find a title, then check its copy availability.',
+                    title: 'El catálogo',
+                    subtitle: 'Busca un título y revisa la disponibilidad de sus ejemplares.',
                   ),
                   const SizedBox(height: 18),
                   TextField(
@@ -52,12 +52,12 @@ class _BooksScreenState extends State<BooksScreen> {
                     onChanged: viewModel.setQuery,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      hintText: 'Search titles, subtitles or ISBN',
+                      hintText: 'Buscar por título, subtítulo o ISBN',
                       prefixIcon: const Icon(Icons.search_rounded),
                       suffixIcon: _searchController.text.isEmpty
                           ? null
                           : IconButton(
-                              tooltip: 'Clear search',
+                              tooltip: 'Borrar búsqueda',
                               onPressed: () {
                                 _searchController.clear();
                                 viewModel.setQuery('');
@@ -91,7 +91,7 @@ class _CatalogContent extends StatelessWidget {
         return const Center(child: CircularProgressIndicator());
       case BooksLoadState.error:
         return ErrorView(
-          message: viewModel.errorMessage ?? 'The catalog could not be loaded.',
+          message: viewModel.errorMessage ?? 'No se pudo cargar el catálogo.',
           onRetry: viewModel.loadBooks,
         );
       case BooksLoadState.data:
@@ -99,11 +99,11 @@ class _CatalogContent extends StatelessWidget {
         if (books.isEmpty) {
           return EmptyState(
             title: viewModel.query.isEmpty
-                ? 'The catalog is empty'
-                : 'No matching titles',
+                ? 'El catálogo está vacío'
+                : 'No hay títulos coincidentes',
             message: viewModel.query.isEmpty
-                ? 'There are no books to show right now.'
-                : 'Try another title or ISBN.',
+                ? 'No hay libros para mostrar en este momento.'
+                : 'Prueba con otro título o ISBN.',
             icon: viewModel.query.isEmpty
                 ? Icons.menu_book_outlined
                 : Icons.search_off_rounded,
@@ -178,7 +178,7 @@ class _BookCard extends StatelessWidget {
                         ),
                       const Spacer(),
                       const StatusChip(
-                        label: 'Details',
+                        label: 'Detalles',
                         color: AppColors.forest,
                         icon: Icons.arrow_outward_rounded,
                       ),

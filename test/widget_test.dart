@@ -20,10 +20,10 @@ void main() {
       ),
     );
 
-    expect(find.text('Sign in to Stackflow'), findsOneWidget);
-    expect(find.text('Email'), findsOneWidget);
-    expect(find.text('Password'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
-    expect(find.text('Create an account'), findsOneWidget);
+    expect(find.text('Inicia sesión en Stackflow'), findsOneWidget);
+    expect(find.text('Correo'), findsOneWidget);
+    expect(find.text('Contraseña'), findsOneWidget);
+    expect(find.text('Iniciar sesión'), findsOneWidget);
+    expect(find.text('Crear una cuenta'), findsOneWidget);
   });
 }
