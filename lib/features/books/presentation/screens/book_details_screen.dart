@@ -23,20 +23,20 @@ class BookDetailsScreen extends StatelessWidget {
     final viewModel = context.watch<BookDetailsViewModel>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book details')),
+      appBar: AppBar(title: const Text('Detalle del libro')),
       body: SafeArea(
         child: switch (viewModel.state) {
           BookDetailsLoadState.initial || BookDetailsLoadState.loading =>
             const Center(child: CircularProgressIndicator()),
           BookDetailsLoadState.error => ErrorView(
-            message: viewModel.errorMessage ?? 'This book could not be loaded.',
+            message: viewModel.errorMessage ?? 'No se pudo cargar este libro.',
             onRetry: viewModel.load,
           ),
           BookDetailsLoadState.data =>
             viewModel.book == null
-                ? EmptyState(
-                    title: 'Book not found',
-                    message: 'This title is no longer available.',
+                ? const EmptyState(
+                    title: 'Libro no encontrado',
+                    message: 'Este título ya no está disponible.',
                   )
                 : _BookDetailsContent(
                     book: viewModel.book!,
@@ -62,26 +62,27 @@ class _BookDetailsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final canBorrow = availableCopies > 0;
-
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 760;
-        final intro = _BookIntroduction(book: book, wide: wide);
+        final intro = _BookIntroduction(
+          book: book,
+          wide: wide,
+          availableCopies: availableCopies,
+        );
         final copySection = _CopiesSection(copies: copies);
         return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1050),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
               children: [
                 if (wide)
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(flex: 4, child: intro),
-                      const SizedBox(width: 28),
+                      const SizedBox(width: 32),
                       Expanded(flex: 5, child: copySection),
                     ],
                   )
@@ -90,40 +91,13 @@ class _BookDetailsContent extends StatelessWidget {
                   const SizedBox(height: 28),
                   copySection,
                 ],
-                const SizedBox(height: 24),
-                AppCard(
-                  color: canBorrow ? AppColors.forest : AppColors.ivoryDeep,
-                  child: Row(
-                    children: [
-                      Icon(
-                        canBorrow
-                            ? Icons.bookmark_added_outlined
-                            : Icons.event_busy_outlined,
-                        color: canBorrow ? AppColors.ivory : AppColors.charcoal,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          canBorrow
-                              ? '$availableCopies ${availableCopies == 1 ? 'copy is' : 'copies are'} available to borrow.'
-                              : 'No copies are currently available.',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: canBorrow
-                                ? AppColors.ivory
-                                : AppColors.charcoal,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
                 const SizedBox(height: 20),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
                     onPressed: () => context.go('/books'),
                     icon: const Icon(Icons.arrow_back_rounded),
-                    label: const Text('Back to catalog'),
+                    label: const Text('Volver al catálogo'),
                   ),
                 ),
               ],
@@ -136,19 +110,26 @@ class _BookDetailsContent extends StatelessWidget {
 }
 
 class _BookIntroduction extends StatelessWidget {
-  const _BookIntroduction({required this.book, required this.wide});
+  const _BookIntroduction({
+    required this.book,
+    required this.wide,
+    required this.availableCopies,
+  });
 
   final Book book;
   final bool wide;
+  final int availableCopies;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final metadata = [
       if (book.publishedYear != null) '${book.publishedYear}',
-      if (book.pageCount != null) '${book.pageCount} pages',
+      if (book.pageCount != null) '${book.pageCount} páginas',
       if (book.languageCode != null) book.languageCode!.toUpperCase(),
     ];
+    final canBorrow = availableCopies > 0;
+    final availabilityColor = canBorrow ? AppColors.success : AppColors.slateSoft;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,14 +137,34 @@ class _BookIntroduction extends StatelessWidget {
         Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: wide ? 300 : 230),
-            child: BookCover(book: book, expanded: true),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.inkDeep.withValues(alpha: 0.28),
+                    blurRadius: 36,
+                    offset: const Offset(0, 18),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: BookCover(book: book, expanded: true),
+              ),
+            ),
           ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 28),
         Text(book.title, style: theme.textTheme.headlineMedium),
         if (book.subtitle != null) ...[
           const SizedBox(height: 6),
-          Text(book.subtitle!, style: theme.textTheme.bodyLarge),
+          Text(
+            book.subtitle!,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: AppColors.slateSoft,
+            ),
+          ),
         ],
         if (metadata.isNotEmpty) ...[
           const SizedBox(height: 14),
@@ -172,26 +173,52 @@ class _BookIntroduction extends StatelessWidget {
             runSpacing: 8,
             children: [
               for (final item in metadata)
-                StatusChip(label: item, color: AppColors.forest),
+                StatusChip(label: item, color: AppColors.ink),
             ],
           ),
         ],
+        const SizedBox(height: 20),
+        AppCard(
+          shadow: false,
+          color: availabilityColor.withValues(alpha: 0.09),
+          borderColor: Colors.transparent,
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(
+                canBorrow
+                    ? Icons.bookmark_added_outlined
+                    : Icons.event_busy_outlined,
+                color: availabilityColor,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  canBorrow
+                      ? '$availableCopies ${availableCopies == 1 ? 'ejemplar disponible' : 'ejemplares disponibles'} para préstamo.'
+                      : 'No hay ejemplares disponibles por el momento.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
         if (book.description != null) ...[
-          const SizedBox(height: 22),
-          const SectionHeader(title: 'About this book'),
+          const SizedBox(height: 24),
+          const SectionHeader(title: 'Sobre este libro'),
           const SizedBox(height: 8),
           Text(
             book.description!,
-            style: theme.textTheme.bodyMedium?.copyWith(height: 1.6),
+            style: theme.textTheme.bodyMedium?.copyWith(height: 1.65),
           ),
         ],
         if (book.isbn13 != null) ...[
           const SizedBox(height: 18),
           Text(
             'ISBN-13  ${book.isbn13}',
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: AppColors.charcoalSoft,
-            ),
+            style: theme.textTheme.labelMedium,
           ),
         ],
       ],
@@ -210,15 +237,15 @@ class _CopiesSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(
-          title: 'Copies',
+          title: 'Ejemplares',
           subtitle:
-              '${copies.length} ${copies.length == 1 ? 'copy' : 'copies'} in the collection',
+              '${copies.length} ${copies.length == 1 ? 'ejemplar' : 'ejemplares'} en la colección',
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         if (copies.isEmpty)
           const EmptyState(
-            title: 'No copies listed',
-            message: 'There are no copies associated with this title yet.',
+            title: 'Sin ejemplares registrados',
+            message: 'Este título aún no tiene ejemplares asociados.',
             icon: Icons.inventory_2_outlined,
           )
         else
@@ -244,16 +271,28 @@ class _CopyCard extends StatelessWidget {
       CopyStatus.onHold => AppColors.warning,
       CopyStatus.maintenance ||
       CopyStatus.lost ||
-      CopyStatus.withdrawn => AppColors.charcoalSoft,
+      CopyStatus.withdrawn => AppColors.slateSoft,
     };
 
     return AppCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Icon(Icons.qr_code_2_rounded, color: AppColors.forest),
-          const SizedBox(width: 12),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.paperDeep,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.qr_code_2_rounded,
+              color: AppColors.ink,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,11 +301,11 @@ class _CopyCard extends StatelessWidget {
                   copy.barcode,
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 Text(
                   [
                     if (copy.shelfLocation != null) copy.shelfLocation!,
-                    '${copy.condition.label} condition',
+                    'Estado ${copy.condition.label.toLowerCase()}',
                   ].join(' · '),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),

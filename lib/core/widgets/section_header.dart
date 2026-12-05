@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// A section title with an optional supporting line and trailing action.
+/// Título de sección con línea de apoyo y acción opcional al final.
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     super.key,
@@ -34,7 +34,7 @@ class SectionHeader extends StatelessWidget {
                 Text(
                   subtitle!,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.charcoalSoft,
+                    color: AppColors.slateSoft,
                   ),
                 ),
               ],

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// State shown when a remote collection returns no results.
+/// Estado que se muestra cuando una colección remota no devuelve resultados.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -28,13 +28,13 @@ class EmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 76,
-                height: 76,
-                decoration: BoxDecoration(
-                  color: AppColors.ochre.withValues(alpha: 0.14),
+                width: 84,
+                height: 84,
+                decoration: const BoxDecoration(
+                  color: AppColors.paperDeep,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 32, color: AppColors.forest),
+                child: Icon(icon, size: 34, color: AppColors.ink),
               ),
               const SizedBox(height: 24),
               Text(
@@ -46,8 +46,9 @@ class EmptyState extends StatelessWidget {
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: AppColors.charcoalSoft),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.slateSoft,
+                ),
               ),
               if (action != null) ...[const SizedBox(height: 24), action!],
             ],

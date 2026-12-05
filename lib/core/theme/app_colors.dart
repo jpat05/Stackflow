@@ -1,25 +1,28 @@
 import 'package:flutter/material.dart';
 
-/// The Modern Editorial palette used across Stackflow.
+/// Paleta de Stackflow: tinta azul profunda, papel frío y un acento latón.
+///
+/// El latón se usa con mesura (estados seleccionados y acciones destacadas);
+/// el resto de la interfaz descansa sobre la tinta y el papel.
 abstract final class AppColors {
-  static const forest = Color(0xFF243B35);
-  static const forestDeep = Color(0xFF1A2C28);
-  static const forestSoft = Color(0xFF33544B);
+  static const ink = Color(0xFF1C2A4D);
+  static const inkDeep = Color(0xFF111B36);
+  static const inkSoft = Color(0xFF2F4170);
 
-  static const ivory = Color(0xFFF3EBDD);
-  static const ivoryDeep = Color(0xFFE7DAC4);
+  static const paper = Color(0xFFF4F5F9);
+  static const paperDeep = Color(0xFFE6E9F1);
 
-  static const ochre = Color(0xFFC58B55);
-  static const ochreSoft = Color(0xFFE6C9A8);
+  static const brass = Color(0xFFD9A441);
+  static const brassSoft = Color(0xFFF2DDB0);
 
-  static const charcoal = Color(0xFF292B29);
-  static const charcoalSoft = Color(0xFF5C5F5A);
+  static const slate = Color(0xFF171C2E);
+  static const slateSoft = Color(0xFF626A80);
 
   static const white = Color(0xFFFFFFFF);
-  static const line = Color(0xFFD9CDB8);
+  static const line = Color(0xFFE3E6EE);
 
-  static const success = Color(0xFF3E7C5A);
+  static const success = Color(0xFF1F8A63);
   static const warning = Color(0xFFB7791F);
-  static const danger = Color(0xFFA6402F);
-  static const info = Color(0xFF3B6E8F);
+  static const danger = Color(0xFFC8433A);
+  static const info = Color(0xFF3466D6);
 }

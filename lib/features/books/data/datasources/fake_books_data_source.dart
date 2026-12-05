@@ -10,70 +10,71 @@ class FakeBooksDataSource {
   static const List<Book> _books = [
     Book(
       id: 1,
-      title: 'The Left Hand of Darkness',
-      subtitle: 'A landmark of speculative fiction',
+      title: 'La mano izquierda de la oscuridad',
+      subtitle: 'Un hito de la ficción especulativa',
       isbn13: '9780441478125',
       publisherId: 1,
       publishedYear: 1969,
-      languageCode: 'en',
+      languageCode: 'es',
       pageCount: 304,
       description:
-          'On the icy planet of Gethen, an envoy navigates a world whose '
-          'people can choose neither a fixed gender nor an easy path to trust.',
+          'En el helado planeta Gethen, un enviado recorre un mundo cuya '
+          'gente no tiene un género fijo ni un camino fácil hacia la '
+          'confianza.',
     ),
     Book(
       id: 2,
-      title: 'Braiding Sweetgrass',
+      title: 'Una trenza de hierba sagrada',
       subtitle:
-          'Indigenous wisdom, scientific knowledge and the teachings '
-          'of plants',
+          'Sabiduría indígena, conocimiento científico y las enseñanzas '
+          'de las plantas',
       isbn13: '9781571313560',
       publisherId: 2,
       publishedYear: 2013,
-      languageCode: 'en',
+      languageCode: 'es',
       pageCount: 408,
       description:
-          'A botanist and member of the Citizen Potawatomi Nation explores '
-          'the reciprocal relationship between people and the living world.',
+          'Una botánica, miembro de la Nación Potawatomi, explora la '
+          'relación recíproca entre las personas y el mundo vivo.',
     ),
     Book(
       id: 3,
-      title: 'The Dispossessed',
-      subtitle: 'An ambiguous utopia',
+      title: 'Los desposeídos',
+      subtitle: 'Una utopía ambigua',
       isbn13: '9780061054884',
       publisherId: 1,
       publishedYear: 1974,
-      languageCode: 'en',
+      languageCode: 'es',
       pageCount: 387,
       description:
-          'A physicist leaves his anarchist home for a neighboring planet, '
-          'testing the possibility of freedom across two very different '
-          'societies.',
+          'Un físico deja su hogar anarquista para viajar a un planeta '
+          'vecino y poner a prueba la posibilidad de la libertad en dos '
+          'sociedades muy distintas.',
     ),
     Book(
       id: 4,
-      title: 'A Field Guide to Getting Lost',
+      title: 'Una guía para perderse',
       isbn13: '9780679738060',
       publisherId: 3,
       publishedYear: 2005,
-      languageCode: 'en',
+      languageCode: 'es',
       pageCount: 224,
       description:
-          'A collection of essays on uncertainty, attention and the art of '
-          'finding one’s way by first becoming lost.',
+          'Una colección de ensayos sobre la incertidumbre, la atención y '
+          'el arte de encontrar el camino a partir de haberse perdido.',
     ),
     Book(
       id: 5,
-      title: 'The Art of Stillness',
-      subtitle: 'Adventures in going nowhere',
+      title: 'El arte de la quietud',
+      subtitle: 'Aventuras en ir a ninguna parte',
       isbn13: '9781476784724',
       publisherId: 4,
       publishedYear: 2014,
-      languageCode: 'en',
+      languageCode: 'es',
       pageCount: 128,
       description:
-          'A short meditation on the unexpected rewards of slowing down and '
-          'making room for stillness.',
+          'Una breve meditación sobre las recompensas inesperadas de ir más '
+          'despacio y dejar espacio para la quietud.',
     ),
   ];
 
@@ -124,7 +125,7 @@ class FakeBooksDataSource {
       barcode: 'SF-000401',
       status: CopyStatus.maintenance,
       condition: CopyCondition.poor,
-      shelfLocation: 'ESS · L 08',
+      shelfLocation: 'ENS · L 08',
     ),
     BookCopy(
       id: 501,
@@ -132,7 +133,7 @@ class FakeBooksDataSource {
       barcode: 'SF-000501',
       status: CopyStatus.available,
       condition: CopyCondition.good,
-      shelfLocation: 'ESS · L 09',
+      shelfLocation: 'ENS · L 09',
     ),
   ];
 
@@ -146,13 +147,13 @@ class FakeBooksDataSource {
     for (final book in _books) {
       if (book.id == bookId) return book;
     }
-    throw const AppException('This book could not be found.');
+    throw const AppException('No se encontró este libro.');
   }
 
   Future<List<BookCopy>> getBookCopies(int bookId) async {
     await Future<void>.delayed(_delay);
     if (!_books.any((book) => book.id == bookId)) {
-      throw const AppException('This book could not be found.');
+      throw const AppException('No se encontró este libro.');
     }
     return List.unmodifiable(_copies.where((copy) => copy.bookId == bookId));
   }
@@ -162,13 +163,13 @@ class FakeBooksDataSource {
     for (final copy in _copies) {
       if (copy.id == copyId) return copy;
     }
-    throw const AppException('This copy could not be found.');
+    throw const AppException('No se encontró este ejemplar.');
   }
 
   Future<BookCopy> updateCopyStatus(int copyId, CopyStatus status) async {
     await Future<void>.delayed(_delay);
     final index = _copies.indexWhere((copy) => copy.id == copyId);
-    if (index < 0) throw const AppException('This copy could not be found.');
+    if (index < 0) throw const AppException('No se encontró este ejemplar.');
     final current = _copies[index];
     final updated = BookCopy(
       id: current.id,
@@ -185,9 +186,9 @@ class FakeBooksDataSource {
 
   Future<BookCopy> reserveCopy(int copyId) async {
     final index = _copies.indexWhere((copy) => copy.id == copyId);
-    if (index < 0) throw const AppException('This copy could not be found.');
+    if (index < 0) throw const AppException('No se encontró este ejemplar.');
     if (_copies[index].status != CopyStatus.available) {
-      throw const AppException('This copy is no longer available.');
+      throw const AppException('Este ejemplar ya no está disponible.');
     }
 
     final current = _copies[index];

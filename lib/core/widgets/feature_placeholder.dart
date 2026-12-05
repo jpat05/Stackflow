@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// A branded placeholder for feature screens that are not wired yet.
+/// Marcador de posición con la identidad de la app para pantallas aún sin
+/// implementar.
 ///
-/// It keeps navigation and the visual language in place while each feature
-/// receives its full presentation layer.
+/// Mantiene la navegación y el lenguaje visual mientras cada funcionalidad
+/// recibe su capa de presentación completa.
 class FeaturePlaceholder extends StatelessWidget {
   const FeaturePlaceholder({
     super.key,
@@ -39,17 +40,17 @@ class FeaturePlaceholder extends StatelessWidget {
                     width: 84,
                     height: 84,
                     decoration: BoxDecoration(
-                      color: AppColors.ochre.withValues(alpha: 0.14),
+                      color: AppColors.paperDeep,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(icon, size: 36, color: AppColors.forest),
+                    child: Icon(icon, size: 36, color: AppColors.ink),
                   ),
                   const SizedBox(height: 24),
                   Text(
                     eyebrow.toUpperCase(),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.ochre,
+                      color: AppColors.brass,
                       letterSpacing: 2,
                       fontWeight: FontWeight.w700,
                     ),
@@ -65,7 +66,7 @@ class FeaturePlaceholder extends StatelessWidget {
                     description,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: AppColors.charcoalSoft),
+                        ?.copyWith(color: AppColors.slateSoft),
                   ),
                   if (actions.isNotEmpty) ...[
                     const SizedBox(height: 28),

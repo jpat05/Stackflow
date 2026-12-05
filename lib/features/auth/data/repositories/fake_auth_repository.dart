@@ -2,9 +2,10 @@ import '../../domain/entities/session.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/fake_auth_datasource.dart';
 
-/// In-memory implementation of [AuthRepository] backed by [FakeAuthDataSource].
+/// Implementación en memoria de [AuthRepository] respaldada por
+/// [FakeAuthDataSource].
 ///
-/// Replace with a Dio-backed implementation when wiring Atrium.
+/// Debe sustituirse por una implementación basada en Dio al conectar Atrium.
 class FakeAuthRepository implements AuthRepository {
   const FakeAuthRepository(this._dataSource);
 

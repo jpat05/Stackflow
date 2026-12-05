@@ -2,11 +2,11 @@ import '../../domain/entities/app_user.dart';
 import '../../domain/entities/session.dart';
 import '../../../../core/errors/app_exception.dart';
 
-/// In-memory stand-in for Atrium's authentication endpoints.
+/// Sustituto en memoria de los endpoints de autenticación de Atrium.
 ///
-/// This keeps the UI fully interactive while the real Dio data source is
-/// wired. Replace this class with a remote data source; the presentation
-/// layer does not need to change.
+/// Mantiene la interfaz totalmente interactiva mientras se conecta la fuente
+/// de datos real con Dio. Basta con reemplazar esta clase por una fuente de
+/// datos remota; la capa de presentación no necesita cambios.
 class FakeAuthDataSource {
   const FakeAuthDataSource();
 
@@ -18,11 +18,11 @@ class FakeAuthDataSource {
   }) async {
     await Future<void>.delayed(_networkDelay);
 
-    // Deliberate failure path for demonstrating the error state.
+    // Ruta de fallo deliberada para demostrar el estado de error.
     if (email.toLowerCase().endsWith('@error.dev') ||
         password == 'wrongpassword') {
       throw const AuthException(
-        'We could not verify those credentials. Please try again.',
+        'No pudimos verificar esas credenciales. Inténtalo de nuevo.',
       );
     }
 
@@ -49,7 +49,7 @@ class FakeAuthDataSource {
 
     if (password.length < 12) {
       throw const AuthException(
-        'The password must be at least 12 characters long.',
+        'La contraseña debe tener al menos 12 caracteres.',
       );
     }
 
@@ -72,7 +72,7 @@ class FakeAuthDataSource {
 
   Future<Session?> restore() async {
     await Future<void>.delayed(const Duration(milliseconds: 200));
-    // No persisted session until flutter_secure_storage is wired.
+    // No hay sesión persistida hasta conectar flutter_secure_storage.
     return null;
   }
 
@@ -91,7 +91,7 @@ class FakeAuthDataSource {
         .split(RegExp(r'\s+'))
         .where((word) => word.isNotEmpty);
 
-    if (words.isEmpty) return 'Stackflow Reader';
+    if (words.isEmpty) return 'Lector de Stackflow';
 
     return words
         .map(

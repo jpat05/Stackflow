@@ -1,15 +1,15 @@
 import 'package:flutter/foundation.dart';
 
-/// Roles exposed by Atrium.
+/// Roles expuestos por Atrium.
 enum UserRole {
   member,
   librarian,
   admin;
 
   String get label => switch (this) {
-    UserRole.member => 'Member',
-    UserRole.librarian => 'Librarian',
-    UserRole.admin => 'Admin',
+    UserRole.member => 'Socio',
+    UserRole.librarian => 'Bibliotecario',
+    UserRole.admin => 'Administrador',
   };
 
   bool get isLibrarianOrAdmin =>
@@ -18,20 +18,20 @@ enum UserRole {
   bool get isAdmin => this == UserRole.admin;
 }
 
-/// Account states exposed by Atrium.
+/// Estados de cuenta expuestos por Atrium.
 enum UserStatus {
   active,
   suspended,
   inactive;
 
   String get label => switch (this) {
-    UserStatus.active => 'Active',
-    UserStatus.suspended => 'Suspended',
-    UserStatus.inactive => 'Inactive',
+    UserStatus.active => 'Activa',
+    UserStatus.suspended => 'Suspendida',
+    UserStatus.inactive => 'Inactiva',
   };
 }
 
-/// The authenticated user as presented by the session.
+/// El usuario autenticado tal como lo presenta la sesión.
 @immutable
 class AppUser {
   const AppUser({
@@ -50,7 +50,7 @@ class AppUser {
 
   String get firstName {
     final parts = fullName.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return 'Reader';
+    if (parts.isEmpty || parts.first.isEmpty) return 'Lector';
     return parts.first;
   }
 

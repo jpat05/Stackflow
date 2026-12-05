@@ -82,7 +82,7 @@ class FakeLoansDataSource {
   }) async {
     await Future<void>.delayed(_delay);
     if (!_members.any((member) => member.id == userId)) {
-      throw const AppException('The selected member could not be found.');
+      throw const AppException('No se encontró al socio seleccionado.');
     }
     await _booksDataSource.reserveCopy(copyId);
 
@@ -112,7 +112,7 @@ class FakeLoansDataSource {
     await Future<void>.delayed(_delay);
     final current = _findLoan(loanId);
     if (current.status == LoanStatus.returned) {
-      throw const AppException('This loan has already been returned.');
+      throw const AppException('Este préstamo ya fue devuelto.');
     }
 
     final now = DateTime.now();
@@ -148,12 +148,12 @@ class FakeLoansDataSource {
     for (final loan in _loans) {
       if (loan.id == loanId) return loan;
     }
-    throw const AppException('This loan could not be found.');
+    throw const AppException('No se encontró este préstamo.');
   }
 
   void _replaceLoan(Loan replacement) {
     final index = _loans.indexWhere((loan) => loan.id == replacement.id);
-    if (index < 0) throw const AppException('This loan could not be found.');
+    if (index < 0) throw const AppException('No se encontró este préstamo.');
     _loans[index] = replacement;
   }
 }

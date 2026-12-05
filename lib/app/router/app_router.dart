@@ -22,10 +22,11 @@ import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
 import 'app_shell.dart';
 
-/// Route table for Stackflow.
+/// Tabla de rutas de Stackflow.
 ///
-/// Authentication lives outside the shell. Every other destination is a branch
-/// of a single [StatefulShellRoute], so each tab keeps its own navigation stack.
+/// La autenticación vive fuera del shell. Cada uno de los demás destinos es una
+/// rama de un único [StatefulShellRoute], de modo que cada pestaña conserva su
+/// propia pila de navegación.
 abstract final class AppRouter {
   static const _publicLocations = {'/sign-in', '/sign-up'};
 
@@ -83,7 +84,7 @@ abstract final class AppRouter {
                         );
                         if (bookId == null || bookId < 1) {
                           return const _RouteErrorScreen(
-                            message: 'The book identifier is invalid.',
+                            message: 'El identificador del libro no es válido.',
                           );
                         }
                         return ChangeNotifierProvider<BookDetailsViewModel>(
@@ -111,7 +112,7 @@ abstract final class AppRouter {
                         final user = context.read<AuthViewModel>().user;
                         if (user == null) {
                           return const _RouteErrorScreen(
-                            message: 'Sign in to register a loan.',
+                            message: 'Inicia sesión para registrar un préstamo.',
                           );
                         }
                         return ChangeNotifierProvider<
@@ -135,12 +136,12 @@ abstract final class AppRouter {
                         final user = context.read<AuthViewModel>().user;
                         if (loanId == null || loanId < 1) {
                           return const _RouteErrorScreen(
-                            message: 'The loan identifier is invalid.',
+                            message: 'El identificador del préstamo no es válido.',
                           );
                         }
                         if (user == null) {
                           return const _RouteErrorScreen(
-                            message: 'Sign in to view loan details.',
+                            message: 'Inicia sesión para ver el detalle del préstamo.',
                           );
                         }
                         return ChangeNotifierProvider<LoanDetailsViewModel>(
@@ -187,13 +188,13 @@ class _RouteErrorScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: AppColors.paper,
       body: ErrorView(
-        title: 'Page not found',
+        title: 'Página no encontrada',
         message:
-            message ?? 'The page you were looking for could not be opened.',
+            message ?? 'No se pudo abrir la página que buscabas.',
         icon: Icons.explore_off_rounded,
-        retryLabel: 'Back to home',
+        retryLabel: 'Volver al inicio',
         onRetry: () => context.go('/home'),
       ),
     );

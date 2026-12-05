@@ -9,12 +9,12 @@ enum CopyStatus {
   withdrawn;
 
   String get label => switch (this) {
-    CopyStatus.available => 'Available',
-    CopyStatus.onLoan => 'On loan',
-    CopyStatus.onHold => 'On hold',
-    CopyStatus.maintenance => 'Maintenance',
-    CopyStatus.lost => 'Lost',
-    CopyStatus.withdrawn => 'Withdrawn',
+    CopyStatus.available => 'Disponible',
+    CopyStatus.onLoan => 'Prestado',
+    CopyStatus.onHold => 'Reservado',
+    CopyStatus.maintenance => 'En mantenimiento',
+    CopyStatus.lost => 'Perdido',
+    CopyStatus.withdrawn => 'Retirado',
   };
 }
 
@@ -25,10 +25,10 @@ enum CopyCondition {
   poor;
 
   String get label => switch (this) {
-    CopyCondition.newCondition => 'New',
-    CopyCondition.good => 'Good',
-    CopyCondition.fair => 'Fair',
-    CopyCondition.poor => 'Poor',
+    CopyCondition.newCondition => 'Nuevo',
+    CopyCondition.good => 'Bueno',
+    CopyCondition.fair => 'Aceptable',
+    CopyCondition.poor => 'Deficiente',
   };
 }
 

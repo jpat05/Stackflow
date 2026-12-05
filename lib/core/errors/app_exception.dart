@@ -1,4 +1,4 @@
-/// Base application exception carrying a user-presentable message.
+/// Excepción base de la aplicación con un mensaje apto para mostrar al usuario.
 class AppException implements Exception {
   const AppException(this.message);
 
@@ -8,7 +8,7 @@ class AppException implements Exception {
   String toString() => message;
 }
 
-/// Authentication and session related failures.
+/// Fallos relacionados con la autenticación y la sesión.
 class AuthException extends AppException {
   const AuthException(super.message);
 }

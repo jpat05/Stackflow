@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/date_format.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/error_view.dart';
@@ -22,7 +23,7 @@ class LoanDetailsScreen extends StatelessWidget {
     final user = context.watch<AuthViewModel>().user;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Loan details')),
+      appBar: AppBar(title: const Text('Detalle del préstamo')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -32,7 +33,8 @@ class LoanDetailsScreen extends StatelessWidget {
                 const Center(child: CircularProgressIndicator()),
               LoanDetailsLoadState.error => ErrorView(
                 message:
-                    viewModel.errorMessage ?? 'Loan details could not load.',
+                    viewModel.errorMessage ??
+                    'No se pudo cargar el detalle del préstamo.',
                 onRetry: viewModel.load,
               ),
               LoanDetailsLoadState.data => _LoanDetailsContent(
@@ -57,18 +59,18 @@ class _LoanDetailsContent extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Return this copy?'),
+        title: const Text('¿Devolver este ejemplar?'),
         content: const Text(
-          'This will close the active loan and mark the copy available again.',
+          'Se cerrará el préstamo activo y el ejemplar volverá a estar disponible.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Confirm return'),
+            child: const Text('Confirmar devolución'),
           ),
         ],
       ),
@@ -80,29 +82,35 @@ class _LoanDetailsContent extends StatelessWidget {
     await loansViewModel.loadLoans(user);
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Copy returned successfully.')),
+      const SnackBar(content: Text('Ejemplar devuelto correctamente.')),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final loan = viewModel.loan!;
     final book = viewModel.book!;
     final copy = viewModel.copy!;
     final isOverdue = loan.isOverdue;
     final statusColor = loan.status == LoanStatus.returned
-        ? AppColors.charcoalSoft
+        ? AppColors.slateSoft
         : isOverdue
         ? AppColors.danger
         : AppColors.success;
 
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
-        Text(book.title, style: Theme.of(context).textTheme.headlineMedium),
+        Text(book.title, style: theme.textTheme.headlineMedium),
         if (book.subtitle != null) ...[
           const SizedBox(height: 4),
-          Text(book.subtitle!, style: Theme.of(context).textTheme.bodyLarge),
+          Text(
+            book.subtitle!,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: AppColors.slateSoft,
+            ),
+          ),
         ],
         const SizedBox(height: 20),
         AppCard(
@@ -113,70 +121,67 @@ class _LoanDetailsContent extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Loan #${loan.id}',
-                      style: Theme.of(context).textTheme.titleLarge,
+                      'Préstamo #${loan.id}',
+                      style: theme.textTheme.titleLarge,
                     ),
                   ),
                   StatusChip(
-                    label: isOverdue ? 'Overdue' : loan.status.label,
+                    label: isOverdue ? 'Vencido' : loan.status.label,
                     color: statusColor,
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
               _DetailLine(
                 icon: Icons.qr_code_2_rounded,
-                label: 'Copy',
+                label: 'Ejemplar',
                 value: copy.barcode,
               ),
               _DetailLine(
                 icon: Icons.person_outline_rounded,
-                label: 'Member',
-                value: viewModel.memberName ?? 'Member #${loan.userId}',
+                label: 'Socio',
+                value: viewModel.memberName ?? 'Socio #${loan.userId}',
               ),
               _DetailLine(
                 icon: Icons.calendar_today_outlined,
-                label: 'Borrowed',
-                value: _formatDate(loan.borrowedAt),
+                label: 'Prestado',
+                value: formatShortDate(loan.borrowedAt),
               ),
               _DetailLine(
                 icon: Icons.event_outlined,
-                label: 'Due date',
-                value: _formatDate(loan.dueAt),
+                label: 'Vence',
+                value: formatShortDate(loan.dueAt),
                 valueColor: isOverdue ? AppColors.danger : null,
               ),
               if (loan.returnedAt != null)
                 _DetailLine(
                   icon: Icons.assignment_turned_in_outlined,
-                  label: 'Returned',
-                  value: _formatDate(loan.returnedAt!),
+                  label: 'Devuelto',
+                  value: formatShortDate(loan.returnedAt!),
                 ),
               _DetailLine(
                 icon: Icons.autorenew_rounded,
-                label: 'Renewals',
+                label: 'Renovaciones',
                 value: '${loan.renewalsCount}',
               ),
               if (loan.notes?.isNotEmpty == true)
                 _DetailLine(
                   icon: Icons.notes_rounded,
-                  label: 'Notes',
+                  label: 'Notas',
                   value: loan.notes!,
+                  isLast: true,
                 ),
             ],
           ),
         ),
         if (viewModel.errorMessage != null) ...[
           const SizedBox(height: 12),
-          Text(
-            viewModel.errorMessage!,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: AppColors.danger),
-          ),
+          InlineError(message: viewModel.errorMessage!),
         ],
         if (viewModel.canReturn(user)) ...[
           const SizedBox(height: 16),
           AppButton(
-            label: 'Return copy',
+            label: 'Devolver ejemplar',
             icon: Icons.assignment_return_rounded,
             variant: AppButtonVariant.primary,
             expanded: true,
@@ -188,7 +193,7 @@ class _LoanDetailsContent extends StatelessWidget {
         TextButton.icon(
           onPressed: () => context.go('/loans'),
           icon: const Icon(Icons.arrow_back_rounded),
-          label: const Text('Back to loans'),
+          label: const Text('Volver a préstamos'),
         ),
       ],
     );
@@ -201,32 +206,50 @@ class _DetailLine extends StatelessWidget {
     required this.label,
     required this.value,
     this.valueColor,
+    this.isLast = false,
   });
 
   final IconData icon;
   final String label;
   final String value;
   final Color? valueColor;
+  final bool isLast;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: EdgeInsets.only(bottom: isLast ? 0 : 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 19, color: AppColors.forest),
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: AppColors.paperDeep,
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Icon(icon, size: 17, color: AppColors.ink),
+          ),
           const SizedBox(width: 12),
           SizedBox(
-            width: 82,
-            child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+            width: 104,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+            ),
           ),
           Expanded(
-            child: Text(
-              value,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: valueColor,
-                fontWeight: valueColor == null ? null : FontWeight.w700,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 7),
+              child: Text(
+                value,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: valueColor,
+                  fontWeight: valueColor == null
+                      ? FontWeight.w600
+                      : FontWeight.w800,
+                ),
               ),
             ),
           ),
@@ -235,6 +258,3 @@ class _DetailLine extends StatelessWidget {
     );
   }
 }
-
-String _formatDate(DateTime date) =>
-    '${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}/${date.year}';

@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import 'app_button.dart';
 
-/// Full-screen failure state with an optional retry action.
+/// Estado de fallo a pantalla completa con acción opcional de reintento.
 class ErrorView extends StatelessWidget {
   const ErrorView({
     super.key,
     required this.message,
-    this.title = 'Something went wrong',
+    this.title = 'Algo salió mal',
     this.onRetry,
-    this.retryLabel = 'Try again',
+    this.retryLabel = 'Reintentar',
     this.icon = Icons.wifi_off_rounded,
   });
 
@@ -31,13 +31,13 @@ class ErrorView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 76,
-                height: 76,
+                width: 84,
+                height: 84,
                 decoration: BoxDecoration(
-                  color: AppColors.danger.withValues(alpha: 0.08),
+                  color: AppColors.danger.withValues(alpha: 0.09),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 32, color: AppColors.danger),
+                child: Icon(icon, size: 34, color: AppColors.danger),
               ),
               const SizedBox(height: 24),
               Text(
@@ -49,8 +49,9 @@ class ErrorView extends StatelessWidget {
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: AppColors.charcoalSoft),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.slateSoft,
+                ),
               ),
               if (onRetry != null) ...[
                 const SizedBox(height: 24),
@@ -68,7 +69,7 @@ class ErrorView extends StatelessWidget {
   }
 }
 
-/// Compact inline error used inside forms and cards.
+/// Error compacto para usar dentro de formularios y tarjetas.
 class InlineError extends StatelessWidget {
   const InlineError({super.key, required this.message});
 
@@ -81,8 +82,7 @@ class InlineError extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.danger.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.danger.withValues(alpha: 0.3)),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,8 +96,10 @@ class InlineError extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: AppColors.danger),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppColors.danger,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

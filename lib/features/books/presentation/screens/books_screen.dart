@@ -3,10 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/section_header.dart';
-import '../../../../core/widgets/status_chip.dart';
 import '../../domain/entities/book.dart';
 import '../viewmodels/books_viewmodel.dart';
 import '../widgets/book_cover.dart';
@@ -32,19 +32,20 @@ class _BooksScreenState extends State<BooksScreen> {
     final viewModel = context.watch<BooksViewModel>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Books')),
+      appBar: AppBar(title: const Text('Libros')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1120),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SectionHeader(
-                    title: 'The catalog',
-                    subtitle: 'Find a title, then check its copy availability.',
+                    title: 'Catálogo',
+                    subtitle:
+                        'Encuentra un título y revisa la disponibilidad de sus ejemplares.',
                   ),
                   const SizedBox(height: 18),
                   TextField(
@@ -52,12 +53,12 @@ class _BooksScreenState extends State<BooksScreen> {
                     onChanged: viewModel.setQuery,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      hintText: 'Search titles, subtitles or ISBN',
+                      hintText: 'Buscar por título, subtítulo o ISBN',
                       prefixIcon: const Icon(Icons.search_rounded),
                       suffixIcon: _searchController.text.isEmpty
                           ? null
                           : IconButton(
-                              tooltip: 'Clear search',
+                              tooltip: 'Borrar búsqueda',
                               onPressed: () {
                                 _searchController.clear();
                                 viewModel.setQuery('');
@@ -91,7 +92,7 @@ class _CatalogContent extends StatelessWidget {
         return const Center(child: CircularProgressIndicator());
       case BooksLoadState.error:
         return ErrorView(
-          message: viewModel.errorMessage ?? 'The catalog could not be loaded.',
+          message: viewModel.errorMessage ?? 'No se pudo cargar el catálogo.',
           onRetry: viewModel.loadBooks,
         );
       case BooksLoadState.data:
@@ -99,11 +100,11 @@ class _CatalogContent extends StatelessWidget {
         if (books.isEmpty) {
           return EmptyState(
             title: viewModel.query.isEmpty
-                ? 'The catalog is empty'
-                : 'No matching titles',
+                ? 'El catálogo está vacío'
+                : 'Sin resultados',
             message: viewModel.query.isEmpty
-                ? 'There are no books to show right now.'
-                : 'Try another title or ISBN.',
+                ? 'Por ahora no hay libros para mostrar.'
+                : 'Prueba con otro título o ISBN.',
             icon: viewModel.query.isEmpty
                 ? Icons.menu_book_outlined
                 : Icons.search_off_rounded,
@@ -124,9 +125,9 @@ class _CatalogContent extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 6, bottom: 20),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: columns,
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  childAspectRatio: 0.61,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                  childAspectRatio: 0.6,
                 ),
                 itemCount: books.length,
                 itemBuilder: (context, index) => _BookCard(book: books[index]),
@@ -146,48 +147,54 @@ class _BookCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final radius = BorderRadius.circular(24);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push('/books/${book.id}'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(child: BookCover(book: book)),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    book.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall,
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: radius, boxShadow: AppShadows.soft),
+      child: Material(
+        color: AppColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: AppColors.line.withValues(alpha: 0.7)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push('/books/${book.id}'),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: BookCover(book: book),
                   ),
-                  const SizedBox(height: 7),
-                  Row(
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(6, 12, 6, 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (book.publishedYear != null)
+                      Text(
+                        book.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      if (book.publishedYear != null) ...[
+                        const SizedBox(height: 4),
                         Text(
                           '${book.publishedYear}',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: AppColors.charcoalSoft,
-                          ),
+                          style: theme.textTheme.bodySmall,
                         ),
-                      const Spacer(),
-                      const StatusChip(
-                        label: 'Details',
-                        color: AppColors.forest,
-                        icon: Icons.arrow_outward_rounded,
-                      ),
+                      ],
                     ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

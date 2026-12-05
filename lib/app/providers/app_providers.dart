@@ -19,7 +19,7 @@ import '../../features/profile/domain/repositories/profile_repository.dart';
 import '../../features/profile/presentation/viewmodels/profile_viewmodel.dart';
 import '../../features/profile/presentation/viewmodels/settings_viewmodel.dart';
 
-/// Composition root for application-wide dependencies.
+/// Raíz de composición de las dependencias de toda la aplicación.
 abstract final class AppProviders {
   static final List<SingleChildWidget> providers = [
     Provider<FakeAuthDataSource>(create: (_) => const FakeAuthDataSource()),

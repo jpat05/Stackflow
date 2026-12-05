@@ -3,21 +3,19 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/wordmark.dart';
 
-/// Shared editorial layout for the sign in and sign up screens.
+/// Diseño compartido por las pantallas de inicio de sesión y registro.
 ///
-/// Wide layouts show a forest brand panel beside the form; narrow layouts
-/// collapse to a single, scrollable column.
+/// En pantallas anchas muestra un panel de marca junto al formulario; en las
+/// estrechas, una cabecera de marca sobre un formulario desplazable.
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
-    required this.eyebrow,
     required this.title,
     required this.subtitle,
     required this.form,
     required this.footer,
   });
 
-  final String eyebrow;
   final String title;
   final String subtitle;
   final Widget form;
@@ -26,28 +24,35 @@ class AuthScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.ivory,
+      backgroundColor: AppColors.paper,
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 900;
 
           if (!isWide) {
-            return SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: _AuthFormColumn(
-                      eyebrow: eyebrow,
-                      title: title,
-                      subtitle: subtitle,
-                      form: form,
-                      footer: footer,
-                      showWordmark: true,
+            return SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const _MobileHero(),
+                  SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 32, 24, 28),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 440),
+                          child: _AuthFormColumn(
+                            title: title,
+                            subtitle: subtitle,
+                            form: form,
+                            footer: footer,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             );
           }
@@ -64,12 +69,10 @@ class AuthScaffold extends StatelessWidget {
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 420),
                         child: _AuthFormColumn(
-                          eyebrow: eyebrow,
                           title: title,
                           subtitle: subtitle,
                           form: form,
                           footer: footer,
-                          showWordmark: false,
                         ),
                       ),
                     ),
@@ -84,22 +87,25 @@ class AuthScaffold extends StatelessWidget {
   }
 }
 
+const _brandGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [AppColors.inkSoft, AppColors.ink, AppColors.inkDeep],
+  stops: [0.0, 0.45, 1.0],
+);
+
 class _AuthFormColumn extends StatelessWidget {
   const _AuthFormColumn({
-    required this.eyebrow,
     required this.title,
     required this.subtitle,
     required this.form,
     required this.footer,
-    required this.showWordmark,
   });
 
-  final String eyebrow;
   final String title;
   final String subtitle;
   final Widget form;
   final Widget footer;
-  final bool showWordmark;
 
   @override
   Widget build(BuildContext context) {
@@ -109,25 +115,12 @@ class _AuthFormColumn extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (showWordmark) ...[
-          const Align(alignment: Alignment.centerLeft, child: Wordmark()),
-          const SizedBox(height: 44),
-        ],
-        Text(
-          eyebrow.toUpperCase(),
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: AppColors.ochre,
-            letterSpacing: 2,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 10),
         Text(title, style: theme.textTheme.displaySmall),
         const SizedBox(height: 10),
         Text(
           subtitle,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: AppColors.charcoalSoft,
+            color: AppColors.slateSoft,
           ),
         ),
         const SizedBox(height: 32),
@@ -139,6 +132,63 @@ class _AuthFormColumn extends StatelessWidget {
   }
 }
 
+/// Cabecera de marca para pantallas estrechas.
+class _MobileHero extends StatelessWidget {
+  const _MobileHero();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final topInset = MediaQuery.paddingOf(context).top;
+
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(gradient: _brandGradient),
+        child: Stack(
+          children: [
+            Positioned(
+              top: -60,
+              right: -50,
+              child: _Ring(size: 220, color: AppColors.brass.withValues(alpha: 0.5)),
+            ),
+            Positioned(
+              top: 30,
+              right: 20,
+              child: _Ring(size: 90, color: AppColors.white.withValues(alpha: 0.14)),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(28, topInset + 28, 28, 36),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Wordmark(onDark: true),
+                  const SizedBox(height: 40),
+                  Text(
+                    'Tu biblioteca,\nsiempre a mano.',
+                    style: theme.textTheme.displaySmall?.copyWith(
+                      color: AppColors.white,
+                      height: 1.08,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Catálogo, préstamos y socios en un solo lugar.',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.white.withValues(alpha: 0.74),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Panel de marca para pantallas anchas.
 class _BrandPanel extends StatelessWidget {
   const _BrandPanel();
 
@@ -147,26 +197,25 @@ class _BrandPanel extends StatelessWidget {
     final theme = Theme.of(context);
 
     return ClipRect(
-      child: ColoredBox(
-        color: AppColors.forest,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(gradient: _brandGradient),
         child: Stack(
           fit: StackFit.expand,
           children: [
             Positioned(
-              top: -90,
-              right: -70,
-              child: _Orb(
-                size: 300,
-                color: AppColors.ochre.withValues(alpha: 0.18),
-              ),
+              top: -110,
+              right: -90,
+              child: _Ring(size: 380, color: AppColors.brass.withValues(alpha: 0.45)),
             ),
             Positioned(
-              bottom: -140,
-              left: -100,
-              child: _Orb(
-                size: 360,
-                color: AppColors.ivory.withValues(alpha: 0.06),
-              ),
+              top: 40,
+              right: 30,
+              child: _Ring(size: 150, color: AppColors.white.withValues(alpha: 0.12)),
+            ),
+            Positioned(
+              bottom: -160,
+              left: -120,
+              child: _Ring(size: 420, color: AppColors.white.withValues(alpha: 0.08)),
             ),
             SafeArea(
               child: LayoutBuilder(
@@ -190,10 +239,10 @@ class _BrandPanel extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'A calmer way\nto run a library.',
+                                  'Una biblioteca\nmás serena.',
                                   style: theme.textTheme.displayMedium
                                       ?.copyWith(
-                                        color: AppColors.ivory,
+                                        color: AppColors.white,
                                         height: 1.04,
                                       ),
                                 ),
@@ -203,10 +252,10 @@ class _BrandPanel extends StatelessWidget {
                                     maxWidth: 430,
                                   ),
                                   child: Text(
-                                    'Catalog, circulation and members — gathered '
-                                    'in one considered workspace.',
+                                    'Catálogo, préstamos y socios reunidos en '
+                                    'un único espacio de trabajo.',
                                     style: theme.textTheme.bodyLarge?.copyWith(
-                                      color: AppColors.ivory.withValues(
+                                      color: AppColors.white.withValues(
                                         alpha: 0.76,
                                       ),
                                       height: 1.6,
@@ -216,29 +265,23 @@ class _BrandPanel extends StatelessWidget {
                                 const SizedBox(height: 40),
                                 const _FeatureLine(
                                   icon: Icons.menu_book_rounded,
-                                  text: 'A catalog that reads like a magazine',
+                                  text: 'Un catálogo que da gusto recorrer',
                                 ),
                                 const SizedBox(height: 16),
                                 const _FeatureLine(
                                   icon: Icons.swap_horiz_rounded,
-                                  text: 'Circulation without the paperwork',
+                                  text: 'Préstamos sin papeleo',
                                 ),
                                 const SizedBox(height: 16),
                                 const _FeatureLine(
                                   icon: Icons.people_alt_rounded,
                                   text:
-                                      'Members, roles and policy in one place',
+                                      'Socios, roles y políticas en un solo lugar',
                                 ),
                               ],
                             ),
                           ),
-                          Text(
-                            'MODERN EDITORIAL · STACKFLOW',
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: AppColors.ivory.withValues(alpha: 0.5),
-                              letterSpacing: 2,
-                            ),
-                          ),
+                          const SizedBox.shrink(),
                         ],
                       ),
                     ),
@@ -264,20 +307,21 @@ class _FeatureLine extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 38,
-          height: 38,
+          width: 40,
+          height: 40,
           decoration: BoxDecoration(
-            color: AppColors.ivory.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(11),
+            color: AppColors.white.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(13),
           ),
-          child: Icon(icon, size: 18, color: AppColors.ochre),
+          child: Icon(icon, size: 19, color: AppColors.brass),
         ),
         const SizedBox(width: 14),
         Expanded(
           child: Text(
             text,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: AppColors.ivory.withValues(alpha: 0.82)),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: AppColors.white.withValues(alpha: 0.86),
+            ),
           ),
         ),
       ],
@@ -285,8 +329,9 @@ class _FeatureLine extends StatelessWidget {
   }
 }
 
-class _Orb extends StatelessWidget {
-  const _Orb({required this.size, required this.color});
+/// Anillo decorativo: evoca el sello de un carné de biblioteca.
+class _Ring extends StatelessWidget {
+  const _Ring({required this.size, required this.color});
 
   final double size;
   final Color color;
@@ -296,7 +341,10 @@ class _Orb extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: color, width: 1.5),
+      ),
     );
   }
 }

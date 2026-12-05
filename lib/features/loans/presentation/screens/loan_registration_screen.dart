@@ -52,13 +52,13 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
     final viewModel = context.watch<LoanRegistrationViewModel>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Register a loan')),
+      appBar: AppBar(title: const Text('Registrar préstamo')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               child: switch (viewModel.state) {
                 LoanRegistrationState.initial ||
                 LoanRegistrationState.loading => const Center(
@@ -67,7 +67,7 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
                 LoanRegistrationState.error => ErrorView(
                   message:
                       viewModel.errorMessage ??
-                      'Available copies could not be loaded.',
+                      'No se pudieron cargar los ejemplares disponibles.',
                   onRetry: viewModel.loadOptions,
                 ),
                 LoanRegistrationState.done => _RegistrationSuccess(
@@ -84,15 +84,18 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
   }
 
   Widget _buildForm(LoanRegistrationViewModel viewModel) {
+    final theme = Theme.of(context);
+
     if (viewModel.availableCopies.isEmpty) {
       return EmptyState(
-        title: 'No copies available',
-        message: 'Every copy is currently on loan or unavailable. Please try again later.',
+        title: 'Sin ejemplares disponibles',
+        message:
+            'Todos los ejemplares están prestados o no disponibles. Inténtalo más tarde.',
         icon: Icons.event_busy_outlined,
         action: TextButton.icon(
           onPressed: () => context.pop(),
           icon: const Icon(Icons.arrow_back_rounded),
-          label: const Text('Back to loans'),
+          label: const Text('Volver a préstamos'),
         ),
       );
     }
@@ -106,23 +109,23 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
       key: _formKey,
       child: ListView(
         children: [
-          Text(
-            'Choose a copy',
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
+          Text('Elige un ejemplar', style: theme.textTheme.headlineSmall),
           const SizedBox(height: 6),
           Text(
             viewModel.canChooseMember
-                ? 'Select an available copy and the member receiving it.'
-                : 'Select an available copy to borrow for your account.',
-            style: Theme.of(context).textTheme.bodyMedium,
+                ? 'Selecciona un ejemplar disponible y el socio que lo recibirá.'
+                : 'Selecciona un ejemplar disponible para prestarlo a tu cuenta.',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: AppColors.slateSoft,
+            ),
           ),
           const SizedBox(height: 20),
           DropdownButtonFormField<int>(
             initialValue: _selectedCopyId,
             isExpanded: true,
+            borderRadius: BorderRadius.circular(16),
             decoration: const InputDecoration(
-              labelText: 'Available copy',
+              labelText: 'Ejemplar disponible',
               prefixIcon: Icon(Icons.qr_code_2_rounded),
             ),
             items: [
@@ -139,15 +142,16 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
                 ? null
                 : (value) => setState(() => _selectedCopyId = value),
             validator: (value) =>
-                value == null ? 'Select an available copy.' : null,
+                value == null ? 'Selecciona un ejemplar disponible.' : null,
           ),
           if (viewModel.canChooseMember) ...[
             const SizedBox(height: 16),
             DropdownButtonFormField<int>(
               initialValue: _selectedMemberId,
               isExpanded: true,
+              borderRadius: BorderRadius.circular(16),
               decoration: const InputDecoration(
-                labelText: 'Member',
+                labelText: 'Socio',
                 prefixIcon: Icon(Icons.person_outline_rounded),
               ),
               items: [
@@ -160,7 +164,7 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
               onChanged: viewModel.state == LoanRegistrationState.submitting
                   ? null
                   : (value) => setState(() => _selectedMemberId = value),
-              validator: (value) => value == null ? 'Select a member.' : null,
+              validator: (value) => value == null ? 'Selecciona un socio.' : null,
             ),
           ],
           const SizedBox(height: 16),
@@ -171,32 +175,30 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
             maxLength: 500,
             enabled: viewModel.state != LoanRegistrationState.submitting,
             decoration: const InputDecoration(
-              labelText: 'Notes (optional)',
+              labelText: 'Notas (opcional)',
               alignLabelWithHint: true,
               prefixIcon: Icon(Icons.notes_rounded),
             ),
           ),
           if (viewModel.errorMessage != null) ...[
             const SizedBox(height: 8),
-            Text(
-              viewModel.errorMessage!,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: AppColors.danger),
-            ),
+            InlineError(message: viewModel.errorMessage!),
           ],
           const SizedBox(height: 12),
           AppCard(
-            color: AppColors.ivory,
+            shadow: false,
+            color: AppColors.paperDeep,
+            borderColor: Colors.transparent,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.info_outline_rounded, color: AppColors.forest),
+                const Icon(Icons.info_outline_rounded, color: AppColors.ink),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'The standard loan period is 14 days. The due date will be '
-                    'shown in the loan details.',
-                    style: Theme.of(context).textTheme.bodySmall,
+                    'El período de préstamo estándar es de 14 días. La fecha '
+                    'de vencimiento se mostrará en el detalle del préstamo.',
+                    style: theme.textTheme.bodySmall,
                   ),
                 ),
               ],
@@ -204,7 +206,7 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
           ),
           const SizedBox(height: 20),
           AppButton(
-            label: 'Confirm loan',
+            label: 'Confirmar préstamo',
             icon: Icons.check_rounded,
             expanded: true,
             isLoading: viewModel.state == LoanRegistrationState.submitting,
@@ -215,7 +217,7 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
             onPressed: viewModel.state == LoanRegistrationState.submitting
                 ? null
                 : () => context.pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
         ],
       ),
@@ -231,20 +233,19 @@ class _RegistrationSuccess extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EmptyState(
-      title: 'Loan registered',
-      message: 'The copy is now marked as on loan.',
+      title: 'Préstamo registrado',
+      message: 'El ejemplar ahora figura como prestado.',
       icon: Icons.task_alt_rounded,
       action: Column(
         children: [
           AppButton(
-            label: 'View loan',
-            icon: Icons.arrow_forward_rounded,
+            label: 'Ver préstamo',
             onPressed: () => context.go('/loans/$loanId'),
           ),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => context.go('/loans'),
-            child: const Text('Back to loans'),
+            child: const Text('Volver a préstamos'),
           ),
         ],
       ),

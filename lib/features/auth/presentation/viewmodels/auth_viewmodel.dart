@@ -6,7 +6,7 @@ import '../../domain/entities/app_user.dart';
 import '../../domain/entities/session.dart';
 import '../../domain/repositories/auth_repository.dart';
 
-/// Presentation state for authentication and the active session.
+/// Estado de presentación de la autenticación y la sesión activa.
 class AuthViewModel extends ChangeNotifier {
   AuthViewModel(this._repository);
 
@@ -24,7 +24,7 @@ class AuthViewModel extends ChangeNotifier {
   bool get isRestoring => _isRestoring;
   String? get errorMessage => _errorMessage;
 
-  /// Attempts to recover a previously stored session.
+  /// Intenta recuperar una sesión almacenada previamente.
   Future<void> restoreSession() async {
     if (_isRestoring) return;
 
@@ -33,7 +33,7 @@ class AuthViewModel extends ChangeNotifier {
 
     try {
       final restored = await _repository.restoreSession();
-      // A sign-in may have completed while the session was being restored.
+      // Es posible que un inicio de sesión termine mientras se restaura la sesión.
       _session ??= restored;
     } catch (error) {
       if (_session == null) {
@@ -48,7 +48,7 @@ class AuthViewModel extends ChangeNotifier {
   Future<bool> signIn({required String email, required String password}) async {
     return _runAuth(
       () => _repository.signIn(email: email, password: password),
-      fallbackMessage: 'Something went wrong while signing in. Try again.',
+      fallbackMessage: 'Algo salió mal al iniciar sesión. Inténtalo de nuevo.',
     );
   }
 
@@ -63,7 +63,7 @@ class AuthViewModel extends ChangeNotifier {
         email: email,
         password: password,
       ),
-      fallbackMessage: 'Something went wrong while creating your account.',
+      fallbackMessage: 'Algo salió mal al crear tu cuenta.',
     );
   }
 

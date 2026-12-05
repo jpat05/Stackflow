@@ -1,7 +1,7 @@
 import '../entities/session.dart';
 
-/// Contract for authentication. The implementation will be swapped to use
-/// Atrium's `POST /auth/login`, `POST /auth/logout` and `GET /me` operations.
+/// Contrato de autenticación. La implementación se sustituirá por las
+/// operaciones `POST /auth/login`, `POST /auth/logout` y `GET /me` de Atrium.
 abstract interface class AuthRepository {
   Future<Session> signIn({required String email, required String password});
 

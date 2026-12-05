@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_shadows.dart';
 
-/// A clean, bordered surface used for grouped content.
+/// Superficie limpia con sombra suave para agrupar contenido.
+///
+/// Usa [shadow] en `false` para tarjetas informativas que deben quedar planas.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -11,6 +14,7 @@ class AppCard extends StatelessWidget {
     this.onTap,
     this.color,
     this.borderColor,
+    this.shadow = true,
   });
 
   final Widget child;
@@ -18,25 +22,32 @@ class AppCard extends StatelessWidget {
   final VoidCallback? onTap;
   final Color? color;
   final Color? borderColor;
+  final bool shadow;
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(20);
-    final shape = RoundedRectangleBorder(
-      borderRadius: radius,
-      side: BorderSide(color: borderColor ?? AppColors.line),
-    );
+    final radius = BorderRadius.circular(24);
 
-    return Material(
-      color: color ?? AppColors.white,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      shape: shape,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
+    return DecoratedBox(
+      decoration: BoxDecoration(
         borderRadius: radius,
-        child: Padding(padding: padding, child: child),
+        boxShadow: shadow ? AppShadows.soft : null,
+      ),
+      child: Material(
+        color: color ?? AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: borderColor ?? AppColors.line.withValues(alpha: 0.7),
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
   }

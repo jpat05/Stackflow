@@ -4,7 +4,7 @@ import '../theme/app_colors.dart';
 
 enum AppButtonVariant { primary, secondary, ghost, danger }
 
-/// A consistently sized action button with an inline loading state.
+/// Botón de tamaño uniforme con estado de carga integrado.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -77,12 +77,10 @@ class AppButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.danger,
           foregroundColor: AppColors.white,
-          disabledBackgroundColor: AppColors.danger.withValues(alpha: 0.55),
+          disabledBackgroundColor: AppColors.danger.withValues(alpha: 0.5),
           disabledForegroundColor: AppColors.white,
           minimumSize: const Size(64, 52),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
+          shape: const StadiumBorder(),
         ),
         onPressed: effectiveOnPressed,
         child: child,
@@ -92,9 +90,9 @@ class AppButton extends StatelessWidget {
 
   Color get _spinnerColor {
     return switch (variant) {
-      AppButtonVariant.primary => AppColors.ivory,
-      AppButtonVariant.secondary => AppColors.forest,
-      AppButtonVariant.ghost => AppColors.forest,
+      AppButtonVariant.primary => AppColors.white,
+      AppButtonVariant.secondary => AppColors.ink,
+      AppButtonVariant.ghost => AppColors.ink,
       AppButtonVariant.danger => AppColors.white,
     };
   }

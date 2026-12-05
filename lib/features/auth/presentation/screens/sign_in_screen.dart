@@ -45,19 +45,19 @@ class _SignInScreenState extends State<SignInScreen> {
 
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Enter your email address.';
+    if (email.isEmpty) return 'Ingresa tu correo electrónico.';
 
     final pattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-    if (!pattern.hasMatch(email)) return 'Enter a valid email address.';
+    if (!pattern.hasMatch(email)) return 'Ingresa un correo electrónico válido.';
 
     return null;
   }
 
   String? _validatePassword(String? value) {
     final password = value ?? '';
-    if (password.isEmpty) return 'Enter your password.';
+    if (password.isEmpty) return 'Ingresa tu contraseña.';
     if (password.length < 8) {
-      return 'Password must be at least 8 characters.';
+      return 'La contraseña debe tener al menos 8 caracteres.';
     }
     return null;
   }
@@ -65,18 +65,17 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      eyebrow: 'Welcome back',
-      title: 'Sign in to Stackflow',
+      title: 'Inicia sesión',
       subtitle:
-          'Continue to the catalog, circulation and your reading history.',
+          'Accede al catálogo, a tus préstamos y a tu historial de lectura.',
       form: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AppTextField(
-              label: 'Email',
-              hint: 'you@library.org',
+              label: 'Correo electrónico',
+              hint: 'tucorreo@biblioteca.org',
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
@@ -86,8 +85,8 @@ class _SignInScreenState extends State<SignInScreen> {
             ),
             const SizedBox(height: 16),
             AppTextField(
-              label: 'Password',
-              hint: 'Your password',
+              label: 'Contraseña',
+              hint: 'Tu contraseña',
               controller: _passwordController,
               obscureText: true,
               textInputAction: TextInputAction.done,
@@ -114,8 +113,7 @@ class _SignInScreenState extends State<SignInScreen> {
             const SizedBox(height: 24),
             Consumer<AuthViewModel>(
               builder: (context, auth, _) => AppButton(
-                label: 'Sign in',
-                icon: Icons.arrow_forward_rounded,
+                label: 'Iniciar sesión',
                 expanded: true,
                 isLoading: auth.isLoading,
                 onPressed: _submit,
@@ -129,12 +127,12 @@ class _SignInScreenState extends State<SignInScreen> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
-            'New to Stackflow?',
+            '¿Primera vez en Stackflow?',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           TextButton(
             onPressed: () => context.go('/sign-up'),
-            child: const Text('Create an account'),
+            child: const Text('Crear una cuenta'),
           ),
         ],
       ),

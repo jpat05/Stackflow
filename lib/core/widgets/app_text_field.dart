@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// A labelled form field with optional password visibility toggling.
+/// Campo de formulario con etiqueta y opción de mostrar u ocultar la contraseña.
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
@@ -67,7 +67,7 @@ class _AppTextFieldState extends State<AppTextField> {
             : Icon(widget.prefixIcon, size: 20),
         suffixIcon: widget.obscureText
             ? IconButton(
-                tooltip: _obscure ? 'Show password' : 'Hide password',
+                tooltip: _obscure ? 'Mostrar contraseña' : 'Ocultar contraseña',
                 onPressed: () => setState(() => _obscure = !_obscure),
                 icon: Icon(
                   _obscure

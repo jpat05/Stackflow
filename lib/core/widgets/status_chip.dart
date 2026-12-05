@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Small semantic pill used for roles, copy states and loan states.
+/// Píldora semántica para roles, estados de ejemplares y de préstamos.
+///
+/// Sin [icon] muestra un punto de color, que basta para reconocer el estado.
 class StatusChip extends StatelessWidget {
   const StatusChip({
     super.key,
@@ -18,25 +20,29 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: color.withValues(alpha: 0.11),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[
-            Icon(icon, size: 13, color: color),
-            const SizedBox(width: 5),
-          ],
+          if (icon != null)
+            Icon(icon, size: 13, color: color)
+          else
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+          const SizedBox(width: 6),
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: color,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.2,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.1,
             ),
           ),
         ],
@@ -45,12 +51,12 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-/// Convenience tones so status colours stay consistent across features.
+/// Tonos de conveniencia para mantener coherentes los colores de estado.
 abstract final class StatusTones {
   static const available = AppColors.success;
   static const onLoan = AppColors.info;
   static const overdue = AppColors.danger;
-  static const returned = AppColors.charcoalSoft;
+  static const returned = AppColors.slateSoft;
   static const maintenance = AppColors.warning;
-  static const neutral = AppColors.forest;
+  static const neutral = AppColors.ink;
 }

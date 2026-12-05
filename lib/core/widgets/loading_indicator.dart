@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// A centered progress indicator with an optional explanatory message.
+/// Indicador de progreso centrado con un mensaje explicativo opcional.
 class LoadingIndicator extends StatelessWidget {
   const LoadingIndicator({super.key, this.message});
 
@@ -19,7 +19,7 @@ class LoadingIndicator extends StatelessWidget {
             height: 36,
             child: CircularProgressIndicator(
               strokeWidth: 2.6,
-              color: AppColors.forest,
+              color: AppColors.ink,
             ),
           ),
           if (message != null) ...[
@@ -27,8 +27,9 @@ class LoadingIndicator extends StatelessWidget {
             Text(
               message!,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: AppColors.charcoalSoft),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: AppColors.slateSoft,
+              ),
             ),
           ],
         ],

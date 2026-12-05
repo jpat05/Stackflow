@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/date_format.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_view.dart';
@@ -41,39 +42,39 @@ class _LoansScreenState extends State<LoansScreen> {
     final viewModel = context.watch<LoansViewModel>();
     final auth = context.watch<AuthViewModel>();
     final user = auth.user;
+    final isStaff = user?.role.isLibrarianOrAdmin == true;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Loans')),
+      appBar: AppBar(title: const Text('Préstamos')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1050),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SectionHeader(
-                    title: user?.role.isLibrarianOrAdmin == true
-                        ? 'Library circulation'
-                        : 'Your loans',
-                    subtitle: user?.role.isLibrarianOrAdmin == true
-                        ? 'Review member activity and manage returns.'
-                        : 'Keep track of due dates and your reading history.',
-                    actionLabel: 'Register loan',
+                    title: isStaff ? 'Circulación de la biblioteca' : 'Tus préstamos',
+                    subtitle: isStaff
+                        ? 'Revisa la actividad de los socios y gestiona las devoluciones.'
+                        : 'Controla las fechas de devolución y tu historial de lectura.',
+                    actionLabel: 'Registrar préstamo',
                     onAction: () => context.push('/loans/new'),
                   ),
                   const SizedBox(height: 16),
                   SegmentedButton<LoansFilter>(
+                    showSelectedIcon: false,
                     segments: const [
                       ButtonSegment(
                         value: LoansFilter.active,
-                        label: Text('Active'),
+                        label: Text('Activos'),
                         icon: Icon(Icons.bookmark_added_outlined),
                       ),
                       ButtonSegment(
                         value: LoansFilter.all,
-                        label: Text('History'),
+                        label: Text('Historial'),
                         icon: Icon(Icons.history_rounded),
                       ),
                     ],
@@ -90,7 +91,7 @@ class _LoansScreenState extends State<LoansScreen> {
                       LoansLoadState.error => ErrorView(
                         message:
                             viewModel.errorMessage ??
-                            'Loans could not be loaded.',
+                            'No se pudieron cargar los préstamos.',
                         onRetry: () => viewModel.loadLoans(user),
                       ),
                       LoansLoadState.data => _LoanList(
@@ -120,16 +121,16 @@ class _LoanList extends StatelessWidget {
     if (items.isEmpty) {
       return EmptyState(
         title: filter == LoansFilter.active
-            ? 'All caught up'
-            : 'No loan history',
+            ? 'Todo al día'
+            : 'Aún no hay historial',
         message: filter == LoansFilter.active
-            ? 'There are no active loans to show.'
-            : 'No past loans are available for this account.',
+            ? 'No hay préstamos activos para mostrar.'
+            : 'Esta cuenta no tiene préstamos anteriores.',
         icon: Icons.menu_book_outlined,
         action: TextButton.icon(
           onPressed: () => context.push('/loans/new'),
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Register a loan'),
+          label: const Text('Registrar un préstamo'),
         ),
       );
     }
@@ -140,9 +141,9 @@ class _LoanList extends StatelessWidget {
       ),
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.only(top: 4, bottom: 16),
         itemCount: items.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 10),
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) => _LoanCard(item: items[index]),
       ),
     );
@@ -159,7 +160,7 @@ class _LoanCard extends StatelessWidget {
     final loan = item.loan;
     final isOverdue = loan.isOverdue;
     final statusColor = loan.status == LoanStatus.returned
-        ? AppColors.charcoalSoft
+        ? AppColors.slateSoft
         : isOverdue
         ? AppColors.danger
         : AppColors.success;
@@ -168,19 +169,24 @@ class _LoanCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       onTap: () => context.push('/loans/${loan.id}'),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         child: Row(
           children: [
             Container(
               width: 52,
-              height: 66,
+              height: 68,
               decoration: BoxDecoration(
-                color: AppColors.ivory,
-                borderRadius: BorderRadius.circular(10),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [AppColors.inkSoft, AppColors.inkDeep],
+                ),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
                 Icons.menu_book_rounded,
-                color: AppColors.forest,
+                color: AppColors.brass,
+                size: 22,
               ),
             ),
             const SizedBox(width: 14),
@@ -190,9 +196,11 @@ class _LoanCard extends StatelessWidget {
                 children: [
                   Text(
                     item.book.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 3),
                   Text(
                     '${item.copy.barcode} · ${item.memberName}',
                     maxLines: 1,
@@ -202,26 +210,30 @@ class _LoanCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     loan.status == LoanStatus.returned
-                        ? 'Returned ${_formatDate(loan.returnedAt!)}'
-                        : 'Due ${_formatDate(loan.dueAt)}',
+                        ? 'Devuelto el ${formatShortDate(loan.returnedAt!)}'
+                        : 'Vence el ${formatShortDate(loan.dueAt)}',
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: isOverdue
-                          ? AppColors.danger
-                          : AppColors.charcoalSoft,
+                      color: isOverdue ? AppColors.danger : AppColors.slateSoft,
+                      fontWeight: isOverdue ? FontWeight.w700 : null,
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            StatusChip(
-              label: isOverdue ? 'Overdue' : loan.status.label,
-              color: statusColor,
-            ),
-            const SizedBox(width: 2),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.charcoalSoft,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                StatusChip(
+                  label: isOverdue ? 'Vencido' : loan.status.label,
+                  color: statusColor,
+                ),
+                const SizedBox(height: 10),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.slateSoft,
+                ),
+              ],
             ),
           ],
         ),
@@ -229,6 +241,3 @@ class _LoanCard extends StatelessWidget {
     );
   }
 }
-
-String _formatDate(DateTime date) =>
-    '${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}/${date.year}';

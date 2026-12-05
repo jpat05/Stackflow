@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// The Stackflow wordmark, usable on light and dark surfaces.
+/// Logotipo de Stackflow, válido sobre superficies claras y oscuras.
 class Wordmark extends StatelessWidget {
   const Wordmark({super.key, this.onDark = false, this.showLabel = true});
 
@@ -11,23 +11,23 @@ class Wordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = onDark ? AppColors.ivory : AppColors.charcoal;
-    final markColor = onDark ? AppColors.ochre : AppColors.forest;
-    final markForeground = onDark ? AppColors.forest : AppColors.ivory;
+    final foreground = onDark ? AppColors.white : AppColors.slate;
+    final markColor = onDark ? AppColors.brass : AppColors.ink;
+    final markForeground = onDark ? AppColors.inkDeep : AppColors.white;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 38,
-          height: 38,
+          width: 40,
+          height: 40,
           decoration: BoxDecoration(
             color: markColor,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(13),
           ),
           child: Icon(
             Icons.local_library_rounded,
-            size: 20,
+            size: 21,
             color: markForeground,
           ),
         ),
@@ -35,10 +35,10 @@ class Wordmark extends StatelessWidget {
           const SizedBox(width: 12),
           Text(
             'Stackflow',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               color: foreground,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
+              fontSize: 24,
+              letterSpacing: -0.4,
             ),
           ),
         ],
