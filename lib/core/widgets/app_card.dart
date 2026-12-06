@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_shadows.dart';
 
 /// A clean, bordered surface used for grouped content.
 class AppCard extends StatelessWidget {
@@ -11,6 +12,7 @@ class AppCard extends StatelessWidget {
     this.onTap,
     this.color,
     this.borderColor,
+    this.shadow = true,
   });
 
   final Widget child;
@@ -18,6 +20,7 @@ class AppCard extends StatelessWidget {
   final VoidCallback? onTap;
   final Color? color;
   final Color? borderColor;
+  final bool shadow;
 
   @override
   Widget build(BuildContext context) {
@@ -27,16 +30,22 @@ class AppCard extends StatelessWidget {
       side: BorderSide(color: borderColor ?? AppColors.line),
     );
 
-    return Material(
-      color: color ?? AppColors.white,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      shape: shape,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
+    return DecoratedBox(
+      decoration: BoxDecoration(
         borderRadius: radius,
-        child: Padding(padding: padding, child: child),
+        boxShadow: shadow ? AppShadows.soft : null,
+      ),
+      child: Material(
+        color: color ?? AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
   }
