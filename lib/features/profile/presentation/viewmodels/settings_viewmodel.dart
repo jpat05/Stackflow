@@ -3,14 +3,16 @@ import 'package:flutter/foundation.dart';
 import '../../../../core/errors/error_handler.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../domain/entities/settings.dart';
-import '../../domain/repositories/profile_repository.dart';
+import '../../domain/usecases/get_settings.dart';
+import '../../domain/usecases/update_settings.dart';
 
 enum SettingsLoadState { initial, loading, data, saving, error }
 
 class SettingsViewModel extends ChangeNotifier {
-  SettingsViewModel(this._repository);
+  SettingsViewModel(this._getSettings, this._updateSettings);
 
-  final ProfileRepository _repository;
+  final GetSettings _getSettings;
+  final UpdateSettings _updateSettings;
 
   SettingsLoadState _state = SettingsLoadState.initial;
   Settings? _settings;
@@ -25,7 +27,7 @@ class SettingsViewModel extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
-      _settings = await _repository.getSettings();
+      _settings = await _getSettings();
       _state = SettingsLoadState.data;
     } catch (error) {
       _errorMessage = ErrorHandler.messageFor(error);
@@ -44,7 +46,7 @@ class SettingsViewModel extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
-      _settings = await _repository.updateSettings(settings);
+      _settings = await _updateSettings(settings);
       _state = SettingsLoadState.data;
       notifyListeners();
       return true;

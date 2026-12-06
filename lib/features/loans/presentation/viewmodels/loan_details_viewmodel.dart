@@ -5,22 +5,31 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../books/domain/entities/book.dart';
 import '../../../books/domain/entities/book_copy.dart';
-import '../../../books/domain/repositories/books_repository.dart';
+import '../../../books/domain/usecases/get_book_details.dart';
+import '../../../books/domain/usecases/get_copy.dart';
 import '../../domain/entities/loan.dart';
-import '../../domain/repositories/loans_repository.dart';
+import '../../domain/usecases/get_loan_details.dart';
+import '../../domain/usecases/get_members.dart';
+import '../../domain/usecases/return_loan.dart';
 
 enum LoanDetailsLoadState { initial, loading, data, error }
 
 class LoanDetailsViewModel extends ChangeNotifier {
   LoanDetailsViewModel(
-    this._loansRepository,
-    this._booksRepository,
+    this._getLoanDetails,
+    this._getCopy,
+    this._getBookDetails,
+    this._getMembers,
+    this._returnLoan,
     this.loanId,
     this.viewer,
   );
 
-  final LoansRepository _loansRepository;
-  final BooksRepository _booksRepository;
+  final GetLoanDetails _getLoanDetails;
+  final GetCopy _getCopy;
+  final GetBookDetails _getBookDetails;
+  final GetMembers _getMembers;
+  final ReturnLoan _returnLoan;
   final int loanId;
   final AppUser viewer;
 
@@ -54,15 +63,15 @@ class LoanDetailsViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final loan = await _loansRepository.getLoanDetails(loanId);
+      final loan = await _getLoanDetails(loanId);
       if (!viewer.role.isLibrarianOrAdmin && loan.userId != viewer.id) {
         throw const AppException(
           'You do not have permission to view this loan.',
         );
       }
-      final copy = await _booksRepository.getCopy(loan.copyId);
-      final book = await _booksRepository.getBookDetails(copy.bookId);
-      final members = await _loansRepository.getMembers();
+      final copy = await _getCopy(loan.copyId);
+      final book = await _getBookDetails(copy.bookId);
+      final members = await _getMembers();
       _loan = loan;
       _copy = copy;
       _book = book;
@@ -85,12 +94,12 @@ class LoanDetailsViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _loan = await _loansRepository.returnLoan(
+      _loan = await _returnLoan(
         loanId: loanId,
         receivedBy: user.id,
         notes: notes,
       );
-      _copy = await _booksRepository.getCopy(_loan!.copyId);
+      _copy = await _getCopy(_loan!.copyId);
       return true;
     } catch (error) {
       _errorMessage = ErrorHandler.messageFor(error);

@@ -4,9 +4,12 @@ import '../../../../core/errors/error_handler.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../books/domain/entities/book.dart';
 import '../../../books/domain/entities/book_copy.dart';
-import '../../../books/domain/repositories/books_repository.dart';
 import '../../domain/entities/loan.dart';
-import '../../domain/repositories/loans_repository.dart';
+import '../../domain/usecases/get_loans.dart';
+import '../../domain/usecases/get_members.dart';
+import '../../domain/usecases/return_loan.dart';
+import '../../../books/domain/usecases/get_books.dart';
+import '../../../books/domain/usecases/get_copy.dart';
 
 enum LoansLoadState { initial, loading, data, error }
 
@@ -28,10 +31,23 @@ class LoanListItem {
 }
 
 class LoansViewModel extends ChangeNotifier {
-  LoansViewModel(this._loansRepository, this._booksRepository);
+  LoansViewModel({
+    required GetLoans getLoans,
+    required GetBooks getBooks,
+    required GetCopy getCopy,
+    required GetMembers getMembers,
+    required ReturnLoan returnLoan,
+  }) : _getLoans = getLoans,
+       _getBooks = getBooks,
+       _getCopy = getCopy,
+       _getMembers = getMembers,
+       _returnLoan = returnLoan;
 
-  final LoansRepository _loansRepository;
-  final BooksRepository _booksRepository;
+  final GetLoans _getLoans;
+  final GetBooks _getBooks;
+  final GetCopy _getCopy;
+  final GetMembers _getMembers;
+  final ReturnLoan _returnLoan;
 
   LoansLoadState _state = LoansLoadState.initial;
   LoansFilter _filter = LoansFilter.active;
@@ -75,16 +91,16 @@ class LoansViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final loans = await _loansRepository.getLoans(
+      final loans = await _getLoans(
         userId: user?.role.isLibrarianOrAdmin == true ? null : user?.id,
       );
-      final books = await _booksRepository.getBooks();
+      final books = await _getBooks();
       final booksById = {for (final book in books) book.id: book};
-      final members = await _loansRepository.getMembers();
+      final members = await _getMembers();
       final membersById = {for (final member in members) member.id: member};
       final copiesById = <int, BookCopy>{};
       for (final bookId in loans.map((loan) => loan.copyId).toSet()) {
-        final copy = await _booksRepository.getCopy(bookId);
+        final copy = await _getCopy(bookId);
         copiesById[copy.id] = copy;
       }
 
@@ -117,7 +133,7 @@ class LoansViewModel extends ChangeNotifier {
 
   Future<bool> returnLoan({required int loanId, required AppUser user}) async {
     try {
-      await _loansRepository.returnLoan(loanId: loanId, receivedBy: user.id);
+      await _returnLoan(loanId: loanId, receivedBy: user.id);
       await loadLoans(user, force: true);
       return true;
     } catch (error) {

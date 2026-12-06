@@ -9,15 +9,21 @@ import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../features/books/presentation/screens/book_details_screen.dart';
 import '../../features/books/presentation/screens/books_screen.dart';
-import '../../features/books/domain/repositories/books_repository.dart';
 import '../../features/books/presentation/viewmodels/book_details_viewmodel.dart';
+import '../../features/books/domain/usecases/get_book_copies.dart';
+import '../../features/books/domain/usecases/get_book_details.dart';
+import '../../features/books/domain/usecases/get_books.dart';
+import '../../features/books/domain/usecases/get_copy.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/loans/presentation/screens/loan_registration_screen.dart';
 import '../../features/loans/presentation/screens/loan_details_screen.dart';
 import '../../features/loans/presentation/screens/loans_screen.dart';
-import '../../features/loans/domain/repositories/loans_repository.dart';
 import '../../features/loans/presentation/viewmodels/loan_details_viewmodel.dart';
 import '../../features/loans/presentation/viewmodels/loan_registration_viewmodel.dart';
+import '../../features/loans/domain/usecases/get_loan_details.dart';
+import '../../features/loans/domain/usecases/get_members.dart';
+import '../../features/loans/domain/usecases/register_loan.dart';
+import '../../features/loans/domain/usecases/return_loan.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
 import 'app_shell.dart';
@@ -88,7 +94,8 @@ abstract final class AppRouter {
                         }
                         return ChangeNotifierProvider<BookDetailsViewModel>(
                           create: (context) => BookDetailsViewModel(
-                            context.read<BooksRepository>(),
+                            context.read<GetBookDetails>(),
+                            context.read<GetBookCopies>(),
                             bookId,
                           )..load(),
                           child: BookDetailsScreen(bookId: bookId),
@@ -118,8 +125,10 @@ abstract final class AppRouter {
                           LoanRegistrationViewModel
                         >(
                           create: (context) => LoanRegistrationViewModel(
-                            context.read<LoansRepository>(),
-                            context.read<BooksRepository>(),
+                            context.read<GetBooks>(),
+                            context.read<GetBookCopies>(),
+                            context.read<GetMembers>(),
+                            context.read<RegisterLoan>(),
                             user,
                           )..loadOptions(),
                           child: const LoanRegistrationScreen(),
@@ -145,8 +154,11 @@ abstract final class AppRouter {
                         }
                         return ChangeNotifierProvider<LoanDetailsViewModel>(
                           create: (context) => LoanDetailsViewModel(
-                            context.read<LoansRepository>(),
-                            context.read<BooksRepository>(),
+                            context.read<GetLoanDetails>(),
+                            context.read<GetCopy>(),
+                            context.read<GetBookDetails>(),
+                            context.read<GetMembers>(),
+                            context.read<ReturnLoan>(),
                             loanId,
                             user,
                           )..load(),

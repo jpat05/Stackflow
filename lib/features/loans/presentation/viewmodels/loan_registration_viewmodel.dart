@@ -4,9 +4,11 @@ import '../../../../core/errors/error_handler.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../books/domain/entities/book.dart';
 import '../../../books/domain/entities/book_copy.dart';
-import '../../../books/domain/repositories/books_repository.dart';
+import '../../../books/domain/usecases/get_book_copies.dart';
+import '../../../books/domain/usecases/get_books.dart';
 import '../../domain/entities/loan.dart';
-import '../../domain/repositories/loans_repository.dart';
+import '../../domain/usecases/get_members.dart';
+import '../../domain/usecases/register_loan.dart';
 
 enum LoanRegistrationState { initial, loading, ready, submitting, error, done }
 
@@ -20,13 +22,17 @@ class AvailableCopyOption {
 
 class LoanRegistrationViewModel extends ChangeNotifier {
   LoanRegistrationViewModel(
-    this._loansRepository,
-    this._booksRepository,
+    this._getBooks,
+    this._getBookCopies,
+    this._getMembers,
+    this._registerLoan,
     this.currentUser,
   );
 
-  final LoansRepository _loansRepository;
-  final BooksRepository _booksRepository;
+  final GetBooks _getBooks;
+  final GetBookCopies _getBookCopies;
+  final GetMembers _getMembers;
+  final RegisterLoan _registerLoan;
   final AppUser currentUser;
 
   LoanRegistrationState _state = LoanRegistrationState.initial;
@@ -49,10 +55,10 @@ class LoanRegistrationViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final books = await _booksRepository.getBooks();
+      final books = await _getBooks();
       final options = <AvailableCopyOption>[];
       for (final book in books) {
-        final copies = await _booksRepository.getBookCopies(book.id);
+        final copies = await _getBookCopies(book.id);
         options.addAll(
           copies
               .where((copy) => copy.status == CopyStatus.available)
@@ -61,7 +67,7 @@ class LoanRegistrationViewModel extends ChangeNotifier {
       }
       _availableCopies = options;
       if (canChooseMember) {
-        _members = await _loansRepository.getMembers();
+        _members = await _getMembers();
       }
       _state = LoanRegistrationState.ready;
     } catch (error) {
@@ -89,7 +95,7 @@ class LoanRegistrationViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _createdLoan = await _loansRepository.registerLoan(
+      _createdLoan = await _registerLoan(
         copyId: copyId,
         userId: selectedMemberId,
         issuedBy: currentUser.id,

@@ -4,13 +4,27 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/errors/error_handler.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/entities/session.dart';
-import '../../domain/repositories/auth_repository.dart';
+import '../../domain/usecases/restore_session.dart';
+import '../../domain/usecases/sign_in.dart';
+import '../../domain/usecases/sign_out.dart';
+import '../../domain/usecases/sign_up.dart';
 
 /// Presentation state for authentication and the active session.
 class AuthViewModel extends ChangeNotifier {
-  AuthViewModel(this._repository);
+  AuthViewModel({
+    required RestoreSession restoreSession,
+    required SignIn signIn,
+    required SignOut signOut,
+    required SignUp signUp,
+  }) : _restoreSession = restoreSession,
+       _signIn = signIn,
+       _signOut = signOut,
+       _signUp = signUp;
 
-  final AuthRepository _repository;
+  final RestoreSession _restoreSession;
+  final SignIn _signIn;
+  final SignOut _signOut;
+  final SignUp _signUp;
 
   Session? _session;
   bool _isLoading = false;
@@ -32,7 +46,7 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final restored = await _repository.restoreSession();
+      final restored = await _restoreSession();
       // A sign-in may have completed while the session was being restored.
       _session ??= restored;
     } catch (error) {
@@ -47,7 +61,7 @@ class AuthViewModel extends ChangeNotifier {
 
   Future<bool> signIn({required String email, required String password}) async {
     return _runAuth(
-      () => _repository.signIn(email: email, password: password),
+      () => _signIn(email: email, password: password),
       fallbackMessage: 'Something went wrong while signing in. Try again.',
     );
   }
@@ -58,7 +72,7 @@ class AuthViewModel extends ChangeNotifier {
     required String password,
   }) async {
     return _runAuth(
-      () => _repository.signUp(
+      () => _signUp(
         fullName: fullName,
         email: email,
         password: password,
@@ -75,7 +89,7 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _repository.signOut();
+      await _signOut();
     } catch (error) {
       if (error is! AppException) {
         _errorMessage = ErrorHandler.messageFor(error);

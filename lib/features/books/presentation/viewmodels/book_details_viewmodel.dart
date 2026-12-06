@@ -3,14 +3,16 @@ import 'package:flutter/foundation.dart';
 import '../../../../core/errors/error_handler.dart';
 import '../../domain/entities/book.dart';
 import '../../domain/entities/book_copy.dart';
-import '../../domain/repositories/books_repository.dart';
+import '../../domain/usecases/get_book_copies.dart';
+import '../../domain/usecases/get_book_details.dart';
 
 enum BookDetailsLoadState { initial, loading, data, error }
 
 class BookDetailsViewModel extends ChangeNotifier {
-  BookDetailsViewModel(this._repository, this.bookId);
+  BookDetailsViewModel(this._getBookDetails, this._getBookCopies, this.bookId);
 
-  final BooksRepository _repository;
+  final GetBookDetails _getBookDetails;
+  final GetBookCopies _getBookCopies;
   final int bookId;
 
   BookDetailsLoadState _state = BookDetailsLoadState.initial;
@@ -31,8 +33,8 @@ class BookDetailsViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final bookFuture = _repository.getBookDetails(bookId);
-      final copiesFuture = _repository.getBookCopies(bookId);
+      final bookFuture = _getBookDetails(bookId);
+      final copiesFuture = _getBookCopies(bookId);
       _book = await bookFuture;
       _copies = await copiesFuture;
       _state = BookDetailsLoadState.data;

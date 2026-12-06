@@ -3,14 +3,14 @@ import 'package:flutter/foundation.dart';
 import '../../../../core/errors/error_handler.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../domain/entities/user.dart';
-import '../../domain/repositories/profile_repository.dart';
+import '../../domain/usecases/get_profile.dart';
 
 enum ProfileLoadState { initial, loading, data, error }
 
 class ProfileViewModel extends ChangeNotifier {
-  ProfileViewModel(this._repository);
+  ProfileViewModel(this._getProfile);
 
-  final ProfileRepository _repository;
+  final GetProfile _getProfile;
 
   ProfileLoadState _state = ProfileLoadState.initial;
   User? _user;
@@ -41,7 +41,7 @@ class ProfileViewModel extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
-      _user = await _repository.getProfile(User.fromAppUser(authenticatedUser));
+      _user = await _getProfile(User.fromAppUser(authenticatedUser));
       _state = ProfileLoadState.data;
     } catch (error) {
       _errorMessage = ErrorHandler.messageFor(error);

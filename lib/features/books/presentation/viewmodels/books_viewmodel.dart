@@ -2,14 +2,14 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/errors/error_handler.dart';
 import '../../domain/entities/book.dart';
-import '../../domain/repositories/books_repository.dart';
+import '../../domain/usecases/get_books.dart';
 
 enum BooksLoadState { initial, loading, data, error }
 
 class BooksViewModel extends ChangeNotifier {
-  BooksViewModel(this._repository);
+  BooksViewModel(this._getBooks);
 
-  final BooksRepository _repository;
+  final GetBooks _getBooks;
 
   BooksLoadState _state = BooksLoadState.initial;
   List<Book> _books = const [];
@@ -40,7 +40,7 @@ class BooksViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _books = await _repository.getBooks();
+      _books = await _getBooks();
       _state = BooksLoadState.data;
     } catch (error) {
       _errorMessage = ErrorHandler.messageFor(error);
