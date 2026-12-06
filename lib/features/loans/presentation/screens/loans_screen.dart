@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/date_format.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_view.dart';
@@ -202,8 +203,8 @@ class _LoanCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     loan.status == LoanStatus.returned
-                        ? 'Devuelto el ${_formatDate(loan.returnedAt!)}'
-                        : 'Vence el ${_formatDate(loan.dueAt)}',
+                        ? 'Devuelto el ${formatShortDate(loan.returnedAt!)}'
+                        : 'Vence el ${formatShortDate(loan.dueAt)}',
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: isOverdue
                           ? AppColors.danger
@@ -229,6 +230,3 @@ class _LoanCard extends StatelessWidget {
     );
   }
 }
-
-String _formatDate(DateTime date) =>
-    '${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}/${date.year}';

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/date_format.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/error_view.dart';
@@ -137,19 +138,19 @@ class _LoanDetailsContent extends StatelessWidget {
               _DetailLine(
                 icon: Icons.calendar_today_outlined,
                 label: 'Prestado',
-                value: _formatDate(loan.borrowedAt),
+                value: formatShortDate(loan.borrowedAt),
               ),
               _DetailLine(
                 icon: Icons.event_outlined,
                 label: 'Fecha de vencimiento',
-                value: _formatDate(loan.dueAt),
+                value: formatShortDate(loan.dueAt),
                 valueColor: isOverdue ? AppColors.danger : null,
               ),
               if (loan.returnedAt != null)
                 _DetailLine(
                   icon: Icons.assignment_turned_in_outlined,
                   label: 'Devuelto',
-                  value: _formatDate(loan.returnedAt!),
+                  value: formatShortDate(loan.returnedAt!),
                 ),
               _DetailLine(
                 icon: Icons.autorenew_rounded,
@@ -235,6 +236,3 @@ class _DetailLine extends StatelessWidget {
     );
   }
 }
-
-String _formatDate(DateTime date) =>
-    '${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}/${date.year}';
