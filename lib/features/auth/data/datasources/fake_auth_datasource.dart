@@ -47,9 +47,9 @@ class FakeAuthDataSource {
   }) async {
     await Future<void>.delayed(_networkDelay);
 
-    if (password.length < 12) {
+    if (password.length < 8) {
       throw const AuthException(
-        'La contraseña debe tener al menos 12 caracteres.',
+        'La contraseña debe tener al menos 8 caracteres.',
       );
     }
 

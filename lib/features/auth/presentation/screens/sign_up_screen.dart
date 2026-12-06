@@ -70,8 +70,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
   String? _validatePassword(String? value) {
     final password = value ?? '';
     if (password.isEmpty) return 'Elige una contraseña.';
-    if (password.length < 12) {
-      return 'Usa al menos 12 caracteres.';
+    if (password.length < 8) {
+      return 'Usa al menos 8 caracteres.';
     }
     return null;
   }
@@ -121,11 +121,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
             const SizedBox(height: 16),
             AppTextField(
               label: 'Contraseña',
-              hint: 'Al menos 12 caracteres',
+              hint: 'Al menos 8 caracteres',
               controller: _passwordController,
               obscureText: true,
               textInputAction: TextInputAction.next,
-              helperText: 'Usa al menos 12 caracteres.',
+              helperText: 'Usa al menos 8 caracteres.',
               prefixIcon: Icons.lock_outline_rounded,
               autofillHints: const [AutofillHints.newPassword],
               validator: _validatePassword,
