@@ -3,11 +3,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stackflow/features/auth/data/datasources/fake_auth_datasource.dart';
 import 'package:stackflow/features/auth/data/repositories/fake_auth_repository.dart';
 import 'package:stackflow/features/auth/domain/entities/app_user.dart';
+import 'package:stackflow/features/auth/domain/usecases/restore_session.dart';
+import 'package:stackflow/features/auth/domain/usecases/sign_in.dart';
+import 'package:stackflow/features/auth/domain/usecases/sign_out.dart';
+import 'package:stackflow/features/auth/domain/usecases/sign_up.dart';
 import 'package:stackflow/features/auth/presentation/viewmodels/auth_viewmodel.dart';
 
 void main() {
-  AuthViewModel buildViewModel() =>
-      AuthViewModel(const FakeAuthRepository(FakeAuthDataSource()));
+  AuthViewModel buildViewModel() {
+    final repository = const FakeAuthRepository(FakeAuthDataSource());
+    return AuthViewModel(
+      restoreSession: RestoreSession(repository),
+      signIn: SignIn(repository),
+      signOut: SignOut(repository),
+      signUp: SignUp(repository),
+    );
+  }
 
   group('AuthViewModel', () {
     test('inicia sesión con credenciales válidas como miembro', () async {

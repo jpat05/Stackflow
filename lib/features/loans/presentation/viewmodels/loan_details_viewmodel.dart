@@ -69,14 +69,18 @@ class LoanDetailsViewModel extends ChangeNotifier {
       }
       final copy = await _getCopy(loan.copyId);
       final book = await _getBookDetails(copy.bookId);
-      final members = await _getMembers();
       _loan = loan;
       _copy = copy;
       _book = book;
-      final memberIndex = members.indexWhere(
-        (member) => member.id == loan.userId,
-      );
-      _memberName = memberIndex < 0 ? null : members[memberIndex].fullName;
+      if (viewer.role.isLibrarianOrAdmin) {
+        final members = await _getMembers();
+        final memberIndex = members.indexWhere(
+          (member) => member.id == loan.userId,
+        );
+        _memberName = memberIndex < 0 ? null : members[memberIndex].fullName;
+      } else {
+        _memberName = viewer.fullName;
+      }
       _state = LoanDetailsLoadState.data;
     } catch (error) {
       _errorMessage = ErrorHandler.messageFor(error);

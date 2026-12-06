@@ -3,8 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stackflow/features/auth/domain/entities/app_user.dart';
 import 'package:stackflow/features/books/data/datasources/fake_books_data_source.dart';
 import 'package:stackflow/features/books/data/repositories/fake_books_repository.dart';
+import 'package:stackflow/features/books/domain/usecases/get_book_copies.dart';
+import 'package:stackflow/features/books/domain/usecases/get_books.dart';
 import 'package:stackflow/features/loans/data/datasources/fake_loans_data_source.dart';
 import 'package:stackflow/features/loans/data/repositories/fake_loans_repository.dart';
+import 'package:stackflow/features/loans/domain/usecases/get_members.dart';
+import 'package:stackflow/features/loans/domain/usecases/register_loan.dart';
 import 'package:stackflow/features/loans/presentation/viewmodels/loan_registration_viewmodel.dart';
 
 AppUser buildUser(UserRole role) => AppUser(
@@ -17,9 +21,15 @@ AppUser buildUser(UserRole role) => AppUser(
 
 LoanRegistrationViewModel buildViewModel(UserRole role) {
   final booksDataSource = FakeBooksDataSource();
+  final booksRepository = FakeBooksRepository(booksDataSource);
+  final loansRepository = FakeLoansRepository(
+    FakeLoansDataSource(booksDataSource),
+  );
   return LoanRegistrationViewModel(
-    FakeLoansRepository(FakeLoansDataSource(booksDataSource)),
-    FakeBooksRepository(booksDataSource),
+    GetBooks(booksRepository),
+    GetBookCopies(booksRepository),
+    GetMembers(loansRepository),
+    RegisterLoan(loansRepository),
     buildUser(role),
   );
 }

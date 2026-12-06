@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stackflow/features/auth/domain/entities/app_user.dart';
 import 'package:stackflow/features/profile/data/datasources/fake_profile_data_source.dart';
 import 'package:stackflow/features/profile/data/repositories/fake_profile_repository.dart';
+import 'package:stackflow/features/profile/domain/usecases/get_settings.dart';
+import 'package:stackflow/features/profile/domain/usecases/update_settings.dart';
 import 'package:stackflow/features/profile/presentation/viewmodels/settings_viewmodel.dart';
 
 AppUser buildUser(UserRole role) => AppUser(
@@ -13,8 +15,10 @@ AppUser buildUser(UserRole role) => AppUser(
   status: UserStatus.active,
 );
 
-SettingsViewModel buildViewModel() =>
-    SettingsViewModel(FakeProfileRepository(FakeProfileDataSource()));
+SettingsViewModel buildViewModel() {
+  final repository = FakeProfileRepository(FakeProfileDataSource());
+  return SettingsViewModel(GetSettings(repository), UpdateSettings(repository));
+}
 
 void main() {
   group('SettingsViewModel', () {

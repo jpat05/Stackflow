@@ -1,20 +1,58 @@
-# stackflow
+# Stackflow
 
-A new Flutter project.
+Flutter client for the Atrium library API. Domain entities stay independent of
+the OpenAPI JSON format; `data/models` parse and serialize Atrium DTOs and map
+responses into those entities.
 
-## Getting Started
+## Build modes
 
-This project is a starting point for a Flutter application.
+Fake repositories are the default, intended for UI development and widget
+tests:
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+flutter run
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Use the Atrium repositories with the live backend:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+flutter run \
+  --dart-define=STACKFLOW_USE_FAKE_REPOSITORIES=false \
+  --dart-define=ATRIUM_BASE_URL=http://localhost:8080
+```
+
+`ATRIUM_BASE_URL` defaults to `http://localhost:8080`. The remote build uses
+Dio and stores the bearer token and expiry using `flutter_secure_storage`.
+Android backups are disabled to avoid restoring encrypted credentials without
+their device key.
+
+Atrium does not currently expose a loan-history collection endpoint. Remote
+loan creation, detail, and return use the available routes; the loan list
+reports this contract limitation rather than sending an unsupported request.
+
+## Tests
+
+Run unit and widget tests with:
+
+```sh
+flutter test
+```
+
+Live endpoint tests are opt-in. The health endpoint test runs when enabled;
+the authenticated read test additionally requires a seeded account:
+
+```sh
+ATRIUM_TEST_EMAIL=reader@example.com \
+ATRIUM_TEST_PASSWORD='your-test-password' \
+flutter test \
+  --dart-define=ATRIUM_INTEGRATION_TESTS=true \
+  --dart-define=ATRIUM_BASE_URL=http://localhost:8080 \
+  test/integration/atrium_endpoints_test.dart
+```
+
+The authenticated endpoint test reads `/me`, `/books`, book details/copies
+when available, and `/settings`, then logs out. It does not create or modify
+catalog, loan, user, or settings data.
 
 ## API configuration
 

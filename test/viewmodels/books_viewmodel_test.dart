@@ -6,6 +6,7 @@ import 'package:stackflow/features/books/data/repositories/fake_books_repository
 import 'package:stackflow/features/books/domain/entities/book.dart';
 import 'package:stackflow/features/books/domain/entities/book_copy.dart';
 import 'package:stackflow/features/books/domain/repositories/books_repository.dart';
+import 'package:stackflow/features/books/domain/usecases/get_books.dart';
 import 'package:stackflow/features/books/presentation/viewmodels/books_viewmodel.dart';
 
 class _FailingBooksRepository implements BooksRepository {
@@ -29,7 +30,9 @@ class _FailingBooksRepository implements BooksRepository {
 
 void main() {
   BooksViewModel buildViewModel() =>
-      BooksViewModel(FakeBooksRepository(FakeBooksDataSource()));
+      BooksViewModel(
+        GetBooks(FakeBooksRepository(FakeBooksDataSource())),
+      );
 
   group('BooksViewModel', () {
     test('carga los 5 libros del catálogo', () async {
@@ -81,7 +84,7 @@ void main() {
     });
 
     test('guarda el mensaje de error si falla la carga', () async {
-      final viewModel = BooksViewModel(const _FailingBooksRepository());
+      final viewModel = BooksViewModel(GetBooks(const _FailingBooksRepository()));
 
       await viewModel.loadBooks();
 

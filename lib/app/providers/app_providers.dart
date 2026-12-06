@@ -6,6 +6,7 @@ import '../../core/network/api_client.dart';
 import '../../core/storage/secure_storage_service.dart';
 import '../../features/auth/data/datasources/fake_auth_datasource.dart';
 import '../../features/auth/data/repositories/fake_auth_repository.dart';
+import '../../features/auth/data/repositories/atrium_auth_repository.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../features/auth/domain/usecases/restore_session.dart';
@@ -13,6 +14,7 @@ import '../../features/auth/domain/usecases/sign_in.dart';
 import '../../features/auth/domain/usecases/sign_out.dart';
 import '../../features/auth/domain/usecases/sign_up.dart';
 import '../../features/books/data/datasources/fake_books_data_source.dart';
+import '../../features/books/data/repositories/atrium_books_repository.dart';
 import '../../features/books/data/repositories/fake_books_repository.dart';
 import '../../features/books/domain/repositories/books_repository.dart';
 import '../../features/books/presentation/viewmodels/books_viewmodel.dart';
@@ -21,6 +23,7 @@ import '../../features/books/domain/usecases/get_book_details.dart';
 import '../../features/books/domain/usecases/get_books.dart';
 import '../../features/books/domain/usecases/get_copy.dart';
 import '../../features/loans/data/datasources/fake_loans_data_source.dart';
+import '../../features/loans/data/repositories/atrium_loans_repository.dart';
 import '../../features/loans/data/repositories/fake_loans_repository.dart';
 import '../../features/loans/domain/repositories/loans_repository.dart';
 import '../../features/loans/presentation/viewmodels/loans_viewmodel.dart';
@@ -30,6 +33,7 @@ import '../../features/loans/domain/usecases/get_members.dart';
 import '../../features/loans/domain/usecases/register_loan.dart';
 import '../../features/loans/domain/usecases/return_loan.dart';
 import '../../features/profile/data/datasources/fake_profile_data_source.dart';
+import '../../features/profile/data/repositories/atrium_profile_repository.dart';
 import '../../features/profile/data/repositories/fake_profile_repository.dart';
 import '../../features/profile/domain/repositories/profile_repository.dart';
 import '../../features/profile/presentation/viewmodels/profile_viewmodel.dart';
@@ -40,6 +44,11 @@ import '../../features/profile/domain/usecases/update_settings.dart';
 
 /// Composition root for application-wide dependencies.
 abstract final class AppProviders {
+  static const _useFakeRepositories = bool.fromEnvironment(
+    'STACKFLOW_USE_FAKE_REPOSITORIES',
+    defaultValue: true,
+  );
+
   static final List<SingleChildWidget> providers = [
     Provider<SecureStorageService>(create: (_) => const SecureStorageService()),
     Provider<ApiClient>(
@@ -48,10 +57,15 @@ abstract final class AppProviders {
       dispose: (_, client) => client.dio.close(force: true),
     ),
     Provider<Dio>(create: (context) => context.read<ApiClient>().dio),
-    Provider<FakeAuthDataSource>(create: (_) => const FakeAuthDataSource()),
+    if (_useFakeRepositories)
+      Provider<FakeAuthDataSource>(create: (_) => const FakeAuthDataSource()),
     Provider<AuthRepository>(
-      create: (context) =>
-          FakeAuthRepository(context.read<FakeAuthDataSource>()),
+      create: (context) => _useFakeRepositories
+          ? FakeAuthRepository(context.read<FakeAuthDataSource>())
+          : AtriumAuthRepository(
+              context.read<Dio>(),
+              context.read<SecureStorageService>(),
+            ),
     ),
     Provider<SignIn>(
       create: (context) => SignIn(context.read<AuthRepository>()),
@@ -73,10 +87,12 @@ abstract final class AppProviders {
         signUp: context.read<SignUp>(),
       )..restoreSession(),
     ),
-    Provider<FakeBooksDataSource>(create: (_) => FakeBooksDataSource()),
+    if (_useFakeRepositories)
+      Provider<FakeBooksDataSource>(create: (_) => FakeBooksDataSource()),
     Provider<BooksRepository>(
-      create: (context) =>
-          FakeBooksRepository(context.read<FakeBooksDataSource>()),
+      create: (context) => _useFakeRepositories
+          ? FakeBooksRepository(context.read<FakeBooksDataSource>())
+          : AtriumBooksRepository(context.read<Dio>()),
     ),
     Provider<GetBooks>(
       create: (context) => GetBooks(context.read<BooksRepository>()),
@@ -94,13 +110,15 @@ abstract final class AppProviders {
       create: (context) =>
           BooksViewModel(context.read<GetBooks>())..loadBooks(),
     ),
-    Provider<FakeLoansDataSource>(
-      create: (context) =>
-          FakeLoansDataSource(context.read<FakeBooksDataSource>()),
-    ),
+    if (_useFakeRepositories)
+      Provider<FakeLoansDataSource>(
+        create: (context) =>
+            FakeLoansDataSource(context.read<FakeBooksDataSource>()),
+      ),
     Provider<LoansRepository>(
-      create: (context) =>
-          FakeLoansRepository(context.read<FakeLoansDataSource>()),
+      create: (context) => _useFakeRepositories
+          ? FakeLoansRepository(context.read<FakeLoansDataSource>())
+          : AtriumLoansRepository(context.read<Dio>()),
     ),
     Provider<GetLoans>(
       create: (context) => GetLoans(context.read<LoansRepository>()),
@@ -126,10 +144,12 @@ abstract final class AppProviders {
         returnLoan: context.read<ReturnLoan>(),
       )..loadLoans(context.read<AuthViewModel>().user),
     ),
-    Provider<FakeProfileDataSource>(create: (_) => FakeProfileDataSource()),
+    if (_useFakeRepositories)
+      Provider<FakeProfileDataSource>(create: (_) => FakeProfileDataSource()),
     Provider<ProfileRepository>(
-      create: (context) =>
-          FakeProfileRepository(context.read<FakeProfileDataSource>()),
+      create: (context) => _useFakeRepositories
+          ? FakeProfileRepository(context.read<FakeProfileDataSource>())
+          : AtriumProfileRepository(context.read<Dio>()),
     ),
     Provider<GetProfile>(
       create: (context) => GetProfile(context.read<ProfileRepository>()),

@@ -4,10 +4,15 @@ import 'package:stackflow/core/errors/app_exception.dart';
 import 'package:stackflow/features/auth/domain/entities/app_user.dart';
 import 'package:stackflow/features/books/data/datasources/fake_books_data_source.dart';
 import 'package:stackflow/features/books/data/repositories/fake_books_repository.dart';
+import 'package:stackflow/features/books/domain/usecases/get_books.dart';
+import 'package:stackflow/features/books/domain/usecases/get_copy.dart';
 import 'package:stackflow/features/loans/data/datasources/fake_loans_data_source.dart';
 import 'package:stackflow/features/loans/data/repositories/fake_loans_repository.dart';
 import 'package:stackflow/features/loans/domain/entities/loan.dart';
 import 'package:stackflow/features/loans/domain/repositories/loans_repository.dart';
+import 'package:stackflow/features/loans/domain/usecases/get_loans.dart';
+import 'package:stackflow/features/loans/domain/usecases/get_members.dart';
+import 'package:stackflow/features/loans/domain/usecases/return_loan.dart';
 import 'package:stackflow/features/loans/presentation/viewmodels/loans_viewmodel.dart';
 
 AppUser buildUser({required int id, required UserRole role}) => AppUser(
@@ -20,9 +25,16 @@ AppUser buildUser({required int id, required UserRole role}) => AppUser(
 
 LoansViewModel buildViewModel() {
   final booksDataSource = FakeBooksDataSource();
+  final booksRepository = FakeBooksRepository(booksDataSource);
+  final loansRepository = FakeLoansRepository(
+    FakeLoansDataSource(booksDataSource),
+  );
   return LoansViewModel(
-    FakeLoansRepository(FakeLoansDataSource(booksDataSource)),
-    FakeBooksRepository(booksDataSource),
+    getLoans: GetLoans(loansRepository),
+    getBooks: GetBooks(booksRepository),
+    getCopy: GetCopy(booksRepository),
+    getMembers: GetMembers(loansRepository),
+    returnLoan: ReturnLoan(loansRepository),
   );
 }
 
@@ -110,8 +122,11 @@ void main() {
 
     test('guarda el mensaje de error si falla la carga', () async {
       final viewModel = LoansViewModel(
-        const _FailingLoansRepository(),
-        FakeBooksRepository(FakeBooksDataSource()),
+        getLoans: GetLoans(const _FailingLoansRepository()),
+        getBooks: GetBooks(FakeBooksRepository(FakeBooksDataSource())),
+        getCopy: GetCopy(FakeBooksRepository(FakeBooksDataSource())),
+        getMembers: GetMembers(const _FailingLoansRepository()),
+        returnLoan: ReturnLoan(const _FailingLoansRepository()),
       );
 
       await viewModel.loadLoans(buildUser(id: 1, role: UserRole.librarian));
