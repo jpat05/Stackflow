@@ -60,7 +60,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (email.isEmpty) return 'Ingresa tu correo electrónico.';
 
     final pattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-    if (!pattern.hasMatch(email)) return 'Ingresa un correo electrónico válido.';
+    if (!pattern.hasMatch(email)) {
+      return 'Ingresa un correo electrónico válido.';
+    }
 
     return null;
   }

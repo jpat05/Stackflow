@@ -169,7 +169,9 @@ class FakeBooksDataSource {
   Future<BookCopy> updateCopyStatus(int copyId, CopyStatus status) async {
     await Future<void>.delayed(_delay);
     final index = _copies.indexWhere((copy) => copy.id == copyId);
-    if (index < 0) throw const AppException('No se pudo encontrar este ejemplar.');
+    if (index < 0) {
+      throw const AppException('No se pudo encontrar este ejemplar.');
+    }
     final current = _copies[index];
     final updated = BookCopy(
       id: current.id,
@@ -186,7 +188,9 @@ class FakeBooksDataSource {
 
   Future<BookCopy> reserveCopy(int copyId) async {
     final index = _copies.indexWhere((copy) => copy.id == copyId);
-    if (index < 0) throw const AppException('No se pudo encontrar este ejemplar.');
+    if (index < 0) {
+      throw const AppException('No se pudo encontrar este ejemplar.');
+    }
     if (_copies[index].status != CopyStatus.available) {
       throw const AppException('Este ejemplar ya no está disponible.');
     }

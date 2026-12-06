@@ -68,10 +68,7 @@ void main() {
     test('avisa si el ejemplar ya está prestado', () async {
       final viewModel = buildViewModel(UserRole.librarian);
 
-      final registered = await viewModel.registerLoan(
-        copyId: 102,
-        memberId: 1,
-      );
+      final registered = await viewModel.registerLoan(copyId: 102, memberId: 1);
 
       expect(registered, isFalse);
       expect(viewModel.errorMessage, 'Este ejemplar ya no está disponible.');

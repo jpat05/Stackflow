@@ -12,14 +12,11 @@ import '../../domain/usecases/sign_up.dart';
 /// Presentation state for authentication and the active session.
 class AuthViewModel extends ChangeNotifier {
   AuthViewModel({
-    required RestoreSession restoreSession,
-    required SignIn signIn,
-    required SignOut signOut,
-    required SignUp signUp,
-  }) : _restoreSession = restoreSession,
-       _signIn = signIn,
-       _signOut = signOut,
-       _signUp = signUp;
+    required this._restoreSession,
+    required this._signIn,
+    required this._signOut,
+    required this._signUp,
+  });
 
   final RestoreSession _restoreSession;
   final SignIn _signIn;
@@ -72,11 +69,7 @@ class AuthViewModel extends ChangeNotifier {
     required String password,
   }) async {
     return _runAuth(
-      () => _signUp(
-        fullName: fullName,
-        email: email,
-        password: password,
-      ),
+      () => _signUp(fullName: fullName, email: email, password: password),
       fallbackMessage: 'Algo salió mal al crear tu cuenta.',
     );
   }

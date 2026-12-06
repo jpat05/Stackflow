@@ -29,30 +29,30 @@ void main() {
       final librarian = buildViewModel();
 
       await admin.signIn(email: 'admin@demo.com', password: '12345678');
-      await librarian.signIn(
-        email: 'librarian@demo.com',
-        password: '12345678',
-      );
+      await librarian.signIn(email: 'librarian@demo.com', password: '12345678');
 
       expect(admin.user?.role, UserRole.admin);
       expect(librarian.user?.role, UserRole.librarian);
     });
 
-    test('muestra un mensaje en español si falla el inicio de sesión', () async {
-      final viewModel = buildViewModel();
+    test(
+      'muestra un mensaje en español si falla el inicio de sesión',
+      () async {
+        final viewModel = buildViewModel();
 
-      final result = await viewModel.signIn(
-        email: 'persona@error.dev',
-        password: '12345678',
-      );
+        final result = await viewModel.signIn(
+          email: 'persona@error.dev',
+          password: '12345678',
+        );
 
-      expect(result, isFalse);
-      expect(viewModel.isAuthenticated, isFalse);
-      expect(
-        viewModel.errorMessage,
-        'No pudimos verificar esas credenciales. Inténtalo de nuevo.',
-      );
-    });
+        expect(result, isFalse);
+        expect(viewModel.isAuthenticated, isFalse);
+        expect(
+          viewModel.errorMessage,
+          'No pudimos verificar esas credenciales. Inténtalo de nuevo.',
+        );
+      },
+    );
 
     test('cerrar sesión elimina al usuario actual', () async {
       final viewModel = buildViewModel();

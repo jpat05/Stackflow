@@ -1,6 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
+import '../../core/network/api_client.dart';
+import '../../core/storage/secure_storage_service.dart';
 import '../../features/auth/data/datasources/fake_auth_datasource.dart';
 import '../../features/auth/data/repositories/fake_auth_repository.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
@@ -38,6 +41,13 @@ import '../../features/profile/domain/usecases/update_settings.dart';
 /// Composition root for application-wide dependencies.
 abstract final class AppProviders {
   static final List<SingleChildWidget> providers = [
+    Provider<SecureStorageService>(create: (_) => const SecureStorageService()),
+    Provider<ApiClient>(
+      create: (context) =>
+          ApiClient(storage: context.read<SecureStorageService>()),
+      dispose: (_, client) => client.dio.close(force: true),
+    ),
+    Provider<Dio>(create: (context) => context.read<ApiClient>().dio),
     Provider<FakeAuthDataSource>(create: (_) => const FakeAuthDataSource()),
     Provider<AuthRepository>(
       create: (context) =>
@@ -56,13 +66,12 @@ abstract final class AppProviders {
       create: (context) => RestoreSession(context.read<AuthRepository>()),
     ),
     ChangeNotifierProvider<AuthViewModel>(
-      create: (context) =>
-          AuthViewModel(
-            restoreSession: context.read<RestoreSession>(),
-            signIn: context.read<SignIn>(),
-            signOut: context.read<SignOut>(),
-            signUp: context.read<SignUp>(),
-          )..restoreSession(),
+      create: (context) => AuthViewModel(
+        restoreSession: context.read<RestoreSession>(),
+        signIn: context.read<SignIn>(),
+        signOut: context.read<SignOut>(),
+        signUp: context.read<SignUp>(),
+      )..restoreSession(),
     ),
     Provider<FakeBooksDataSource>(create: (_) => FakeBooksDataSource()),
     Provider<BooksRepository>(
@@ -135,11 +144,10 @@ abstract final class AppProviders {
       create: (context) => ProfileViewModel(context.read<GetProfile>()),
     ),
     ChangeNotifierProvider<SettingsViewModel>(
-      create: (context) =>
-          SettingsViewModel(
-            context.read<GetSettings>(),
-            context.read<UpdateSettings>(),
-          )..load(),
+      create: (context) => SettingsViewModel(
+        context.read<GetSettings>(),
+        context.read<UpdateSettings>(),
+      )..load(),
     ),
   ];
 }

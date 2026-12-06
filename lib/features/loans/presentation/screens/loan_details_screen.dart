@@ -33,7 +33,8 @@ class LoanDetailsScreen extends StatelessWidget {
                 const Center(child: CircularProgressIndicator()),
               LoanDetailsLoadState.error => ErrorView(
                 message:
-                    viewModel.errorMessage ?? 'No se pudieron cargar los detalles del préstamo.',
+                    viewModel.errorMessage ??
+                    'No se pudieron cargar los detalles del préstamo.',
                 onRetry: viewModel.load,
               ),
               LoanDetailsLoadState.data => _LoanDetailsContent(

@@ -160,7 +160,8 @@ class _LoanRegistrationScreenState extends State<LoanRegistrationScreen> {
               onChanged: viewModel.state == LoanRegistrationState.submitting
                   ? null
                   : (value) => setState(() => _selectedMemberId = value),
-              validator: (value) => value == null ? 'Selecciona un miembro.' : null,
+              validator: (value) =>
+                  value == null ? 'Selecciona un miembro.' : null,
             ),
           ],
           const SizedBox(height: 16),

@@ -65,9 +65,7 @@ class LoanDetailsViewModel extends ChangeNotifier {
     try {
       final loan = await _getLoanDetails(loanId);
       if (!viewer.role.isLibrarianOrAdmin && loan.userId != viewer.id) {
-        throw const AppException(
-          'No tienes permiso para ver este préstamo.',
-        );
+        throw const AppException('No tienes permiso para ver este préstamo.');
       }
       final copy = await _getCopy(loan.copyId);
       final book = await _getBookDetails(copy.bookId);

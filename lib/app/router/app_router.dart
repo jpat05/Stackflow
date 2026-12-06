@@ -118,7 +118,8 @@ abstract final class AppRouter {
                         final user = context.read<AuthViewModel>().user;
                         if (user == null) {
                           return const _RouteErrorScreen(
-                            message: 'Inicia sesión para registrar un préstamo.',
+                            message:
+                                'Inicia sesión para registrar un préstamo.',
                           );
                         }
                         return ChangeNotifierProvider<
@@ -144,7 +145,8 @@ abstract final class AppRouter {
                         final user = context.read<AuthViewModel>().user;
                         if (loanId == null || loanId < 1) {
                           return const _RouteErrorScreen(
-                            message: 'El identificador del préstamo no es válido.',
+                            message:
+                                'El identificador del préstamo no es válido.',
                           );
                         }
                         if (user == null) {
@@ -202,8 +204,7 @@ class _RouteErrorScreen extends StatelessWidget {
       backgroundColor: AppColors.ivory,
       body: ErrorView(
         title: 'Página no encontrada',
-        message:
-            message ?? 'No se pudo abrir la página que buscabas.',
+        message: message ?? 'No se pudo abrir la página que buscabas.',
         icon: Icons.explore_off_rounded,
         retryLabel: 'Volver al inicio',
         onRetry: () => context.go('/home'),

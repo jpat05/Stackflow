@@ -32,16 +32,12 @@ class LoanListItem {
 
 class LoansViewModel extends ChangeNotifier {
   LoansViewModel({
-    required GetLoans getLoans,
-    required GetBooks getBooks,
-    required GetCopy getCopy,
-    required GetMembers getMembers,
-    required ReturnLoan returnLoan,
-  }) : _getLoans = getLoans,
-       _getBooks = getBooks,
-       _getCopy = getCopy,
-       _getMembers = getMembers,
-       _returnLoan = returnLoan;
+    required this._getLoans,
+    required this._getBooks,
+    required this._getCopy,
+    required this._getMembers,
+    required this._returnLoan,
+  });
 
   final GetLoans _getLoans;
   final GetBooks _getBooks;
@@ -92,7 +88,7 @@ class LoansViewModel extends ChangeNotifier {
 
     try {
       final loans = await _getLoans(
-        userId: user?.role.isLibrarianOrAdmin == true ? null : user?.id,
+        userId: user.role.isLibrarianOrAdmin ? null : user.id,
       );
       final books = await _getBooks();
       final booksById = {for (final book in books) book.id: book};

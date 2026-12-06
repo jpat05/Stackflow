@@ -216,7 +216,8 @@ class _BrandPanel extends StatelessWidget {
                                 const SizedBox(height: 40),
                                 const _FeatureLine(
                                   icon: Icons.menu_book_rounded,
-                                  text: 'Un catálogo que se lee como una revista',
+                                  text:
+                                      'Un catálogo que se lee como una revista',
                                 ),
                                 const SizedBox(height: 16),
                                 const _FeatureLine(
@@ -226,8 +227,7 @@ class _BrandPanel extends StatelessWidget {
                                 const SizedBox(height: 16),
                                 const _FeatureLine(
                                   icon: Icons.people_alt_rounded,
-                                  text:
-                                      'Miembros, roles y políticas en un solo lugar',
+                                  text: 'Miembros, roles y políticas en un solo lugar',
                                 ),
                               ],
                             ),

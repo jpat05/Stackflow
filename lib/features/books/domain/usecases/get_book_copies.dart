@@ -6,6 +6,5 @@ class GetBookCopies {
 
   final BooksRepository _repository;
 
-  Future<List<BookCopy>> call(int bookId) =>
-      _repository.getBookCopies(bookId);
+  Future<List<BookCopy>> call(int bookId) => _repository.getBookCopies(bookId);
 }

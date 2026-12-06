@@ -153,7 +153,9 @@ class FakeLoansDataSource {
 
   void _replaceLoan(Loan replacement) {
     final index = _loans.indexWhere((loan) => loan.id == replacement.id);
-    if (index < 0) throw const AppException('No se pudo encontrar este préstamo.');
+    if (index < 0) {
+      throw const AppException('No se pudo encontrar este préstamo.');
+    }
     _loans[index] = replacement;
   }
 }

@@ -55,8 +55,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     final saved = await viewModel.save(updated, user);
     if (!mounted || !saved) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Ajustes de la biblioteca guardados.')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Ajustes de la biblioteca guardados.')),
+    );
   }
 
   @override
