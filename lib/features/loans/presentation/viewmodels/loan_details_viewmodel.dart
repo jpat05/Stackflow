@@ -62,7 +62,14 @@ class LoanDetailsViewModel extends ChangeNotifier {
       }
       final copy = await _booksRepository.getCopy(loan.copyId);
       final book = await _booksRepository.getBookDetails(copy.bookId);
-      final members = await _loansRepository.getMembers();
+      // The user directory is administrator-only in Atrium. The loan itself is
+      // already available, so a missing directory must not hide it.
+      List<LoanMember> members;
+      try {
+        members = await _loansRepository.getMembers();
+      } on AppException {
+        members = const [];
+      }
       _loan = loan;
       _copy = copy;
       _book = book;

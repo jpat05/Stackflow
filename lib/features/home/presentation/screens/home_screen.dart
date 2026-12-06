@@ -31,9 +31,11 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_requestedScope == scope) return;
     _requestedScope = scope;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        context.read<LoansViewModel>().loadLoans(user, force: false);
+      if (!mounted) return;
+      if (user != null) {
+        context.read<BooksViewModel>().loadBooks();
       }
+      context.read<LoansViewModel>().loadLoans(user, force: false);
     });
   }
 

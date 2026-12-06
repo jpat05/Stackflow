@@ -21,6 +21,18 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final _formKey = GlobalKey<FormState>();
   final Map<String, String> _draft = {};
+  bool _requestedLoad = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_requestedLoad) return;
+    _requestedLoad = true;
+    final viewModel = context.read<SettingsViewModel>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) viewModel.load();
+    });
+  }
 
   int? _positiveInteger(String? value, {bool allowZero = false}) {
     final parsed = int.tryParse(value?.trim() ?? '');

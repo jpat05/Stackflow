@@ -20,6 +20,20 @@ class BooksScreen extends StatefulWidget {
 
 class _BooksScreenState extends State<BooksScreen> {
   final _searchController = TextEditingController();
+  bool _requestedLoad = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_requestedLoad) return;
+    _requestedLoad = true;
+    final viewModel = context.read<BooksViewModel>();
+    if (viewModel.state == BooksLoadState.initial) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) viewModel.loadBooks();
+      });
+    }
+  }
 
   @override
   void dispose() {

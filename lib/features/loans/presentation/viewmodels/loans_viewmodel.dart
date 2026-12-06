@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/errors/error_handler.dart';
 import '../../../auth/domain/entities/app_user.dart';
 import '../../../books/domain/entities/book.dart';
@@ -76,11 +77,18 @@ class LoansViewModel extends ChangeNotifier {
 
     try {
       final loans = await _loansRepository.getLoans(
-        userId: user?.role.isLibrarianOrAdmin == true ? null : user?.id,
+        userId: user.role.isLibrarianOrAdmin == true ? null : user.id,
       );
       final books = await _booksRepository.getBooks();
       final booksById = {for (final book in books) book.id: book};
-      final members = await _loansRepository.getMembers();
+      // The user directory is administrator-only in Atrium, so a missing list
+      // must not hide the loans themselves.
+      List<LoanMember> members;
+      try {
+        members = await _loansRepository.getMembers();
+      } on AppException {
+        members = const [];
+      }
       final membersById = {for (final member in members) member.id: member};
       final copiesById = <int, BookCopy>{};
       for (final bookId in loans.map((loan) => loan.copyId).toSet()) {
