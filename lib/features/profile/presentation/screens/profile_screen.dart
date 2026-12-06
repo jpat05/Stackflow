@@ -40,7 +40,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: const Text('Perfil')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -51,15 +51,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ProfileLoadState.error => ErrorView(
                 message:
                     profileViewModel.errorMessage ??
-                    'Your profile could not be loaded.',
+                    'No se pudo cargar tu perfil.',
                 onRetry: () => profileViewModel.load(authViewModel.user),
               ),
               ProfileLoadState.data => ListView(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
                 children: [
                   const SectionHeader(
-                    title: 'Your account',
-                    subtitle: 'Profile information and library preferences.',
+                    title: 'Tu cuenta',
+                    subtitle: 'Información del perfil y preferencias de la biblioteca.',
                   ),
                   const SizedBox(height: 16),
                   AppCard(
@@ -88,7 +88,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                profileViewModel.user?.fullName ?? 'Reader',
+                                profileViewModel.user?.fullName ?? 'Lector',
                                 style: theme.textTheme.titleLarge,
                               ),
                               const SizedBox(height: 3),
@@ -104,14 +104,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   StatusChip(
                                     label:
                                         profileViewModel.user?.role.label ??
-                                        'Member',
+                                        'Miembro',
                                     color: AppColors.forest,
                                     icon: Icons.verified_user_outlined,
                                   ),
                                   StatusChip(
                                     label:
                                         profileViewModel.user?.status.label ??
-                                        'Active',
+                                        'Activo',
                                     color: AppColors.success,
                                     icon: Icons.circle,
                                   ),
@@ -147,14 +147,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Library settings',
+                                'Ajustes de la biblioteca',
                                 style: theme.textTheme.titleMedium,
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 profileViewModel.user?.role.isAdmin == true
-                                    ? 'Manage loan policy and fines'
-                                    : 'View loan policy and fines',
+                                    ? 'Gestiona la política de préstamos y multas'
+                                    : 'Consulta la política de préstamos y multas',
                                 style: theme.textTheme.bodySmall,
                               ),
                             ],
@@ -172,15 +172,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('Session', style: theme.textTheme.titleMedium),
+                        Text('Sesión', style: theme.textTheme.titleMedium),
                         const SizedBox(height: 6),
                         Text(
-                          'Sign out of this Stackflow session.',
+                          'Cierra sesión en esta sesión de Stackflow.',
                           style: theme.textTheme.bodySmall,
                         ),
                         const SizedBox(height: 16),
                         AppButton(
-                          label: 'Sign out',
+                          label: 'Cerrar sesión',
                           variant: AppButtonVariant.secondary,
                           icon: Icons.logout_rounded,
                           expanded: true,

@@ -113,7 +113,7 @@ class LoansViewModel extends ChangeNotifier {
                 loan: loan,
                 book: book,
                 copy: copy,
-                memberName: membersById[loan.userId]?.fullName ?? 'Member',
+                memberName: membersById[loan.userId]?.fullName ?? 'Miembro',
               ),
       ];
       _state = LoansLoadState.data;

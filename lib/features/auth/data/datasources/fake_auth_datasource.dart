@@ -22,7 +22,7 @@ class FakeAuthDataSource {
     if (email.toLowerCase().endsWith('@error.dev') ||
         password == 'wrongpassword') {
       throw const AuthException(
-        'We could not verify those credentials. Please try again.',
+        'No pudimos verificar esas credenciales. Inténtalo de nuevo.',
       );
     }
 
@@ -49,7 +49,7 @@ class FakeAuthDataSource {
 
     if (password.length < 12) {
       throw const AuthException(
-        'The password must be at least 12 characters long.',
+        'La contraseña debe tener al menos 12 caracteres.',
       );
     }
 

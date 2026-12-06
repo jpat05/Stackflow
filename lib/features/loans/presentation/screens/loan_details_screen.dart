@@ -22,7 +22,7 @@ class LoanDetailsScreen extends StatelessWidget {
     final user = context.watch<AuthViewModel>().user;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Loan details')),
+      appBar: AppBar(title: const Text('Detalles del préstamo')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -32,7 +32,7 @@ class LoanDetailsScreen extends StatelessWidget {
                 const Center(child: CircularProgressIndicator()),
               LoanDetailsLoadState.error => ErrorView(
                 message:
-                    viewModel.errorMessage ?? 'Loan details could not load.',
+                    viewModel.errorMessage ?? 'No se pudieron cargar los detalles del préstamo.',
                 onRetry: viewModel.load,
               ),
               LoanDetailsLoadState.data => _LoanDetailsContent(
@@ -57,18 +57,18 @@ class _LoanDetailsContent extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Return this copy?'),
+        title: const Text('¿Devolver este ejemplar?'),
         content: const Text(
-          'This will close the active loan and mark the copy available again.',
+          'Esto cerrará el préstamo activo y marcará el ejemplar como disponible nuevamente.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Confirm return'),
+            child: const Text('Confirmar devolución'),
           ),
         ],
       ),
@@ -80,7 +80,7 @@ class _LoanDetailsContent extends StatelessWidget {
     await loansViewModel.loadLoans(user);
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Copy returned successfully.')),
+      const SnackBar(content: Text('Ejemplar devuelto correctamente.')),
     );
   }
 
@@ -113,12 +113,12 @@ class _LoanDetailsContent extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Loan #${loan.id}',
+                      'Préstamo #${loan.id}',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
                   StatusChip(
-                    label: isOverdue ? 'Overdue' : loan.status.label,
+                    label: isOverdue ? 'Vencido' : loan.status.label,
                     color: statusColor,
                   ),
                 ],
@@ -126,40 +126,40 @@ class _LoanDetailsContent extends StatelessWidget {
               const SizedBox(height: 18),
               _DetailLine(
                 icon: Icons.qr_code_2_rounded,
-                label: 'Copy',
+                label: 'Ejemplar',
                 value: copy.barcode,
               ),
               _DetailLine(
                 icon: Icons.person_outline_rounded,
-                label: 'Member',
-                value: viewModel.memberName ?? 'Member #${loan.userId}',
+                label: 'Miembro',
+                value: viewModel.memberName ?? 'Miembro #${loan.userId}',
               ),
               _DetailLine(
                 icon: Icons.calendar_today_outlined,
-                label: 'Borrowed',
+                label: 'Prestado',
                 value: _formatDate(loan.borrowedAt),
               ),
               _DetailLine(
                 icon: Icons.event_outlined,
-                label: 'Due date',
+                label: 'Fecha de vencimiento',
                 value: _formatDate(loan.dueAt),
                 valueColor: isOverdue ? AppColors.danger : null,
               ),
               if (loan.returnedAt != null)
                 _DetailLine(
                   icon: Icons.assignment_turned_in_outlined,
-                  label: 'Returned',
+                  label: 'Devuelto',
                   value: _formatDate(loan.returnedAt!),
                 ),
               _DetailLine(
                 icon: Icons.autorenew_rounded,
-                label: 'Renewals',
+                label: 'Renovaciones',
                 value: '${loan.renewalsCount}',
               ),
               if (loan.notes?.isNotEmpty == true)
                 _DetailLine(
                   icon: Icons.notes_rounded,
-                  label: 'Notes',
+                  label: 'Notas',
                   value: loan.notes!,
                 ),
             ],
@@ -176,7 +176,7 @@ class _LoanDetailsContent extends StatelessWidget {
         if (viewModel.canReturn(user)) ...[
           const SizedBox(height: 16),
           AppButton(
-            label: 'Return copy',
+            label: 'Devolver ejemplar',
             icon: Icons.assignment_return_rounded,
             variant: AppButtonVariant.primary,
             expanded: true,
@@ -188,7 +188,7 @@ class _LoanDetailsContent extends StatelessWidget {
         TextButton.icon(
           onPressed: () => context.go('/loans'),
           icon: const Icon(Icons.arrow_back_rounded),
-          label: const Text('Back to loans'),
+          label: const Text('Volver a préstamos'),
         ),
       ],
     );

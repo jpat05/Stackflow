@@ -62,7 +62,7 @@ class AuthViewModel extends ChangeNotifier {
   Future<bool> signIn({required String email, required String password}) async {
     return _runAuth(
       () => _signIn(email: email, password: password),
-      fallbackMessage: 'Something went wrong while signing in. Try again.',
+      fallbackMessage: 'Algo salió mal al iniciar sesión. Inténtalo de nuevo.',
     );
   }
 
@@ -77,7 +77,7 @@ class AuthViewModel extends ChangeNotifier {
         email: email,
         password: password,
       ),
-      fallbackMessage: 'Something went wrong while creating your account.',
+      fallbackMessage: 'Algo salió mal al crear tu cuenta.',
     );
   }
 

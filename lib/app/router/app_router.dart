@@ -89,7 +89,7 @@ abstract final class AppRouter {
                         );
                         if (bookId == null || bookId < 1) {
                           return const _RouteErrorScreen(
-                            message: 'The book identifier is invalid.',
+                            message: 'El identificador del libro no es válido.',
                           );
                         }
                         return ChangeNotifierProvider<BookDetailsViewModel>(
@@ -118,7 +118,7 @@ abstract final class AppRouter {
                         final user = context.read<AuthViewModel>().user;
                         if (user == null) {
                           return const _RouteErrorScreen(
-                            message: 'Sign in to register a loan.',
+                            message: 'Inicia sesión para registrar un préstamo.',
                           );
                         }
                         return ChangeNotifierProvider<
@@ -144,12 +144,12 @@ abstract final class AppRouter {
                         final user = context.read<AuthViewModel>().user;
                         if (loanId == null || loanId < 1) {
                           return const _RouteErrorScreen(
-                            message: 'The loan identifier is invalid.',
+                            message: 'El identificador del préstamo no es válido.',
                           );
                         }
                         if (user == null) {
                           return const _RouteErrorScreen(
-                            message: 'Sign in to view loan details.',
+                            message: 'Inicia sesión para ver los detalles del préstamo.',
                           );
                         }
                         return ChangeNotifierProvider<LoanDetailsViewModel>(
@@ -201,11 +201,11 @@ class _RouteErrorScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.ivory,
       body: ErrorView(
-        title: 'Page not found',
+        title: 'Página no encontrada',
         message:
-            message ?? 'The page you were looking for could not be opened.',
+            message ?? 'No se pudo abrir la página que buscabas.',
         icon: Icons.explore_off_rounded,
-        retryLabel: 'Back to home',
+        retryLabel: 'Volver al inicio',
         onRetry: () => context.go('/home'),
       ),
     );

@@ -43,7 +43,7 @@ class _LoansScreenState extends State<LoansScreen> {
     final user = auth.user;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Loans')),
+      appBar: AppBar(title: const Text('Préstamos')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -55,12 +55,12 @@ class _LoansScreenState extends State<LoansScreen> {
                 children: [
                   SectionHeader(
                     title: user?.role.isLibrarianOrAdmin == true
-                        ? 'Library circulation'
-                        : 'Your loans',
+                        ? 'Circulación de la biblioteca'
+                        : 'Tus préstamos',
                     subtitle: user?.role.isLibrarianOrAdmin == true
-                        ? 'Review member activity and manage returns.'
-                        : 'Keep track of due dates and your reading history.',
-                    actionLabel: 'Register loan',
+                        ? 'Revisa la actividad de los miembros y gestiona las devoluciones.'
+                        : 'Lleva el control de las fechas de vencimiento y tu historial de lectura.',
+                    actionLabel: 'Registrar préstamo',
                     onAction: () => context.push('/loans/new'),
                   ),
                   const SizedBox(height: 16),
@@ -68,12 +68,12 @@ class _LoansScreenState extends State<LoansScreen> {
                     segments: const [
                       ButtonSegment(
                         value: LoansFilter.active,
-                        label: Text('Active'),
+                        label: Text('Activos'),
                         icon: Icon(Icons.bookmark_added_outlined),
                       ),
                       ButtonSegment(
                         value: LoansFilter.all,
-                        label: Text('History'),
+                        label: Text('Historial'),
                         icon: Icon(Icons.history_rounded),
                       ),
                     ],
@@ -90,7 +90,7 @@ class _LoansScreenState extends State<LoansScreen> {
                       LoansLoadState.error => ErrorView(
                         message:
                             viewModel.errorMessage ??
-                            'Loans could not be loaded.',
+                            'No se pudieron cargar los préstamos.',
                         onRetry: () => viewModel.loadLoans(user),
                       ),
                       LoansLoadState.data => _LoanList(
@@ -120,16 +120,16 @@ class _LoanList extends StatelessWidget {
     if (items.isEmpty) {
       return EmptyState(
         title: filter == LoansFilter.active
-            ? 'All caught up'
-            : 'No loan history',
+            ? 'Todo al día'
+            : 'Sin historial de préstamos',
         message: filter == LoansFilter.active
-            ? 'There are no active loans to show.'
-            : 'No past loans are available for this account.',
+            ? 'No hay préstamos activos para mostrar.'
+            : 'No hay préstamos anteriores para esta cuenta.',
         icon: Icons.menu_book_outlined,
         action: TextButton.icon(
           onPressed: () => context.push('/loans/new'),
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Register a loan'),
+          label: const Text('Registrar un préstamo'),
         ),
       );
     }
@@ -202,8 +202,8 @@ class _LoanCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     loan.status == LoanStatus.returned
-                        ? 'Returned ${_formatDate(loan.returnedAt!)}'
-                        : 'Due ${_formatDate(loan.dueAt)}',
+                        ? 'Devuelto el ${_formatDate(loan.returnedAt!)}'
+                        : 'Vence el ${_formatDate(loan.dueAt)}',
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: isOverdue
                           ? AppColors.danger
@@ -215,7 +215,7 @@ class _LoanCard extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             StatusChip(
-              label: isOverdue ? 'Overdue' : loan.status.label,
+              label: isOverdue ? 'Vencido' : loan.status.label,
               color: statusColor,
             ),
             const SizedBox(width: 2),

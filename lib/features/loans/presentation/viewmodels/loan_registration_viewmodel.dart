@@ -85,7 +85,7 @@ class LoanRegistrationViewModel extends ChangeNotifier {
     if (_state == LoanRegistrationState.submitting) return false;
     final selectedMemberId = canChooseMember ? memberId : currentUser.id;
     if (selectedMemberId == null) {
-      _errorMessage = 'Select a member for this loan.';
+      _errorMessage = 'Selecciona un miembro para este préstamo.';
       notifyListeners();
       return false;
     }

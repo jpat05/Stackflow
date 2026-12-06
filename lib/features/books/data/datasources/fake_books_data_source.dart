@@ -18,8 +18,9 @@ class FakeBooksDataSource {
       languageCode: 'en',
       pageCount: 304,
       description:
-          'On the icy planet of Gethen, an envoy navigates a world whose '
-          'people can choose neither a fixed gender nor an easy path to trust.',
+          'En el gélido planeta Gethen, un enviado recorre un mundo cuyos '
+          'habitantes no pueden elegir ni un género fijo ni un camino fácil '
+          'hacia la confianza.',
     ),
     Book(
       id: 2,
@@ -33,8 +34,8 @@ class FakeBooksDataSource {
       languageCode: 'en',
       pageCount: 408,
       description:
-          'A botanist and member of the Citizen Potawatomi Nation explores '
-          'the reciprocal relationship between people and the living world.',
+          'Una botánica y miembro de la Nación Potawatomi Ciudadana explora '
+          'la relación recíproca entre las personas y el mundo vivo.',
     ),
     Book(
       id: 3,
@@ -46,9 +47,9 @@ class FakeBooksDataSource {
       languageCode: 'en',
       pageCount: 387,
       description:
-          'A physicist leaves his anarchist home for a neighboring planet, '
-          'testing the possibility of freedom across two very different '
-          'societies.',
+          'Un físico abandona su hogar anarquista rumbo a un planeta vecino, '
+          'poniendo a prueba la posibilidad de la libertad en dos sociedades '
+          'muy distintas.',
     ),
     Book(
       id: 4,
@@ -59,8 +60,8 @@ class FakeBooksDataSource {
       languageCode: 'en',
       pageCount: 224,
       description:
-          'A collection of essays on uncertainty, attention and the art of '
-          'finding one’s way by first becoming lost.',
+          'Una colección de ensayos sobre la incertidumbre, la atención y el '
+          'arte de encontrar el camino perdiéndose primero.',
     ),
     Book(
       id: 5,
@@ -72,8 +73,8 @@ class FakeBooksDataSource {
       languageCode: 'en',
       pageCount: 128,
       description:
-          'A short meditation on the unexpected rewards of slowing down and '
-          'making room for stillness.',
+          'Una breve meditación sobre las recompensas inesperadas de ir más '
+          'despacio y hacer espacio para la quietud.',
     ),
   ];
 
@@ -146,13 +147,13 @@ class FakeBooksDataSource {
     for (final book in _books) {
       if (book.id == bookId) return book;
     }
-    throw const AppException('This book could not be found.');
+    throw const AppException('No se pudo encontrar este libro.');
   }
 
   Future<List<BookCopy>> getBookCopies(int bookId) async {
     await Future<void>.delayed(_delay);
     if (!_books.any((book) => book.id == bookId)) {
-      throw const AppException('This book could not be found.');
+      throw const AppException('No se pudo encontrar este libro.');
     }
     return List.unmodifiable(_copies.where((copy) => copy.bookId == bookId));
   }
@@ -162,13 +163,13 @@ class FakeBooksDataSource {
     for (final copy in _copies) {
       if (copy.id == copyId) return copy;
     }
-    throw const AppException('This copy could not be found.');
+    throw const AppException('No se pudo encontrar este ejemplar.');
   }
 
   Future<BookCopy> updateCopyStatus(int copyId, CopyStatus status) async {
     await Future<void>.delayed(_delay);
     final index = _copies.indexWhere((copy) => copy.id == copyId);
-    if (index < 0) throw const AppException('This copy could not be found.');
+    if (index < 0) throw const AppException('No se pudo encontrar este ejemplar.');
     final current = _copies[index];
     final updated = BookCopy(
       id: current.id,
@@ -185,9 +186,9 @@ class FakeBooksDataSource {
 
   Future<BookCopy> reserveCopy(int copyId) async {
     final index = _copies.indexWhere((copy) => copy.id == copyId);
-    if (index < 0) throw const AppException('This copy could not be found.');
+    if (index < 0) throw const AppException('No se pudo encontrar este ejemplar.');
     if (_copies[index].status != CopyStatus.available) {
-      throw const AppException('This copy is no longer available.');
+      throw const AppException('Este ejemplar ya no está disponible.');
     }
 
     final current = _copies[index];

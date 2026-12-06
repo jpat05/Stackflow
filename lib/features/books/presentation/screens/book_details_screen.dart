@@ -23,20 +23,20 @@ class BookDetailsScreen extends StatelessWidget {
     final viewModel = context.watch<BookDetailsViewModel>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book details')),
+      appBar: AppBar(title: const Text('Detalles del libro')),
       body: SafeArea(
         child: switch (viewModel.state) {
           BookDetailsLoadState.initial || BookDetailsLoadState.loading =>
             const Center(child: CircularProgressIndicator()),
           BookDetailsLoadState.error => ErrorView(
-            message: viewModel.errorMessage ?? 'This book could not be loaded.',
+            message: viewModel.errorMessage ?? 'No se pudo cargar este libro.',
             onRetry: viewModel.load,
           ),
           BookDetailsLoadState.data =>
             viewModel.book == null
                 ? EmptyState(
-                    title: 'Book not found',
-                    message: 'This title is no longer available.',
+                    title: 'Libro no encontrado',
+                    message: 'Este título ya no está disponible.',
                   )
                 : _BookDetailsContent(
                     book: viewModel.book!,
@@ -105,8 +105,8 @@ class _BookDetailsContent extends StatelessWidget {
                       Expanded(
                         child: Text(
                           canBorrow
-                              ? '$availableCopies ${availableCopies == 1 ? 'copy is' : 'copies are'} available to borrow.'
-                              : 'No copies are currently available.',
+                              ? 'Hay $availableCopies ${availableCopies == 1 ? 'ejemplar disponible' : 'ejemplares disponibles'} para préstamo.'
+                              : 'No hay ejemplares disponibles en este momento.',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: canBorrow
                                 ? AppColors.ivory
@@ -123,7 +123,7 @@ class _BookDetailsContent extends StatelessWidget {
                   child: TextButton.icon(
                     onPressed: () => context.go('/books'),
                     icon: const Icon(Icons.arrow_back_rounded),
-                    label: const Text('Back to catalog'),
+                    label: const Text('Volver al catálogo'),
                   ),
                 ),
               ],
@@ -146,7 +146,7 @@ class _BookIntroduction extends StatelessWidget {
     final theme = Theme.of(context);
     final metadata = [
       if (book.publishedYear != null) '${book.publishedYear}',
-      if (book.pageCount != null) '${book.pageCount} pages',
+      if (book.pageCount != null) '${book.pageCount} páginas',
       if (book.languageCode != null) book.languageCode!.toUpperCase(),
     ];
 
@@ -178,7 +178,7 @@ class _BookIntroduction extends StatelessWidget {
         ],
         if (book.description != null) ...[
           const SizedBox(height: 22),
-          const SectionHeader(title: 'About this book'),
+          const SectionHeader(title: 'Acerca de este libro'),
           const SizedBox(height: 8),
           Text(
             book.description!,
@@ -210,15 +210,15 @@ class _CopiesSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(
-          title: 'Copies',
+          title: 'Ejemplares',
           subtitle:
-              '${copies.length} ${copies.length == 1 ? 'copy' : 'copies'} in the collection',
+              '${copies.length} ${copies.length == 1 ? 'ejemplar' : 'ejemplares'} en la colección',
         ),
         const SizedBox(height: 12),
         if (copies.isEmpty)
           const EmptyState(
-            title: 'No copies listed',
-            message: 'There are no copies associated with this title yet.',
+            title: 'No hay ejemplares registrados',
+            message: 'Aún no hay ejemplares asociados a este título.',
             icon: Icons.inventory_2_outlined,
           )
         else
@@ -266,7 +266,7 @@ class _CopyCard extends StatelessWidget {
                 Text(
                   [
                     if (copy.shelfLocation != null) copy.shelfLocation!,
-                    '${copy.condition.label} condition',
+                    'Estado: ${copy.condition.label}',
                   ].join(' · '),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),

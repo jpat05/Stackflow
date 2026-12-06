@@ -38,7 +38,7 @@ class SettingsViewModel extends ChangeNotifier {
 
   Future<bool> save(Settings settings, AppUser? user) async {
     if (user?.role.isAdmin != true) {
-      _errorMessage = 'Only administrators can update library settings.';
+      _errorMessage = 'Solo los administradores pueden actualizar los ajustes de la biblioteca.';
       notifyListeners();
       return false;
     }
