@@ -13,7 +13,7 @@ import '../../../books/domain/usecases/get_copy.dart';
 
 enum LoansLoadState { initial, loading, data, error }
 
-enum LoansFilter { active, all }
+enum LoansFilter { active, overdue, all }
 
 @immutable
 class LoanListItem {
@@ -48,6 +48,8 @@ class LoansViewModel extends ChangeNotifier {
   LoansLoadState _state = LoansLoadState.initial;
   LoansFilter _filter = LoansFilter.active;
   List<LoanListItem> _items = const [];
+  List<LoanMember> _members = const [];
+  int? _memberFilter;
   String? _errorMessage;
   String? _loadedScope;
   int _loadGeneration = 0;
@@ -56,11 +58,16 @@ class LoansViewModel extends ChangeNotifier {
   LoansFilter get filter => _filter;
   String? get errorMessage => _errorMessage;
   List<LoanListItem> get allItems => List.unmodifiable(_items);
+  List<LoanMember> get members => List.unmodifiable(_members);
+  int? get memberFilter => _memberFilter;
   List<LoanListItem> get activeItems => List.unmodifiable(
     _items.where((item) => item.loan.status == LoanStatus.active),
   );
+  List<LoanListItem> get overdueItems =>
+      List.unmodifiable(_items.where((item) => item.loan.isOverdue));
   List<LoanListItem> get items {
     if (_filter == LoansFilter.all) return List.unmodifiable(_items);
+    if (_filter == LoansFilter.overdue) return overdueItems;
     return activeItems;
   }
 
@@ -76,23 +83,26 @@ class LoansViewModel extends ChangeNotifier {
     _loadedScope = scope;
     if (user == null) {
       _items = const [];
+      _members = const [];
+      _memberFilter = null;
       _errorMessage = null;
       _state = LoansLoadState.data;
       notifyListeners();
       return;
     }
 
+    final isStaff = user.role.isLibrarianOrAdmin;
+    if (!isStaff) _memberFilter = null;
+
     _state = LoansLoadState.loading;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final loans = await _getLoans(
-        userId: user.role.isLibrarianOrAdmin ? null : user.id,
-      );
+      final loans = await _getLoans(userId: isStaff ? _memberFilter : user.id);
       final books = await _getBooks();
       final booksById = {for (final book in books) book.id: book};
-      final members = await _getMembers();
+      final members = isStaff ? await _getMembers() : const <LoanMember>[];
       final membersById = {for (final member in members) member.id: member};
       final copiesById = <int, BookCopy>{};
       for (final bookId in loans.map((loan) => loan.copyId).toSet()) {
@@ -101,6 +111,7 @@ class LoansViewModel extends ChangeNotifier {
       }
 
       if (generation != _loadGeneration) return;
+      _members = members;
       _items = [
         for (final loan in loans)
           if (copiesById[loan.copyId] case final copy?)
@@ -109,7 +120,9 @@ class LoansViewModel extends ChangeNotifier {
                 loan: loan,
                 book: book,
                 copy: copy,
-                memberName: membersById[loan.userId]?.fullName ?? 'Miembro',
+                memberName:
+                    membersById[loan.userId]?.fullName ??
+                    (loan.userId == user.id ? user.fullName : 'Miembro'),
               ),
       ];
       _state = LoansLoadState.data;
@@ -125,6 +138,12 @@ class LoansViewModel extends ChangeNotifier {
     if (_filter == filter) return;
     _filter = filter;
     notifyListeners();
+  }
+
+  Future<void> setMemberFilter(int? memberId, AppUser user) async {
+    if (!user.role.isLibrarianOrAdmin || _memberFilter == memberId) return;
+    _memberFilter = memberId;
+    await loadLoans(user, force: true);
   }
 
   Future<bool> returnLoan({required int loanId, required AppUser user}) async {

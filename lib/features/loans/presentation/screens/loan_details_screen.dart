@@ -86,6 +86,18 @@ class _LoanDetailsContent extends StatelessWidget {
     );
   }
 
+  Future<void> _renew(BuildContext context) async {
+    if (user == null) return;
+    final renewed = await viewModel.renewLoan(user!);
+    if (!renewed || !context.mounted) return;
+    final loansViewModel = context.read<LoansViewModel>();
+    await loansViewModel.loadLoans(user);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Préstamo renovado correctamente.')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final loan = viewModel.loan!;
@@ -184,6 +196,17 @@ class _LoanDetailsContent extends StatelessWidget {
             expanded: true,
             isLoading: viewModel.isReturning,
             onPressed: () => _confirmReturn(context),
+          ),
+        ],
+        if (viewModel.canRenew(user)) ...[
+          const SizedBox(height: 12),
+          AppButton(
+            label: 'Renovar préstamo',
+            icon: Icons.autorenew_rounded,
+            variant: AppButtonVariant.secondary,
+            expanded: true,
+            isLoading: viewModel.isRenewing,
+            onPressed: () => _renew(context),
           ),
         ],
         const SizedBox(height: 12),

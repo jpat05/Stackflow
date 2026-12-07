@@ -10,6 +10,7 @@ import '../../../books/domain/usecases/get_copy.dart';
 import '../../domain/entities/loan.dart';
 import '../../domain/usecases/get_loan_details.dart';
 import '../../domain/usecases/get_members.dart';
+import '../../domain/usecases/renew_loan.dart';
 import '../../domain/usecases/return_loan.dart';
 
 enum LoanDetailsLoadState { initial, loading, data, error }
@@ -21,6 +22,7 @@ class LoanDetailsViewModel extends ChangeNotifier {
     this._getBookDetails,
     this._getMembers,
     this._returnLoan,
+    this._renewLoan,
     this.loanId,
     this.viewer,
   );
@@ -30,6 +32,7 @@ class LoanDetailsViewModel extends ChangeNotifier {
   final GetBookDetails _getBookDetails;
   final GetMembers _getMembers;
   final ReturnLoan _returnLoan;
+  final RenewLoan _renewLoan;
   final int loanId;
   final AppUser viewer;
 
@@ -40,6 +43,7 @@ class LoanDetailsViewModel extends ChangeNotifier {
   String? _memberName;
   String? _errorMessage;
   bool _isReturning = false;
+  bool _isRenewing = false;
 
   LoanDetailsLoadState get state => _state;
   Loan? get loan => _loan;
@@ -48,12 +52,22 @@ class LoanDetailsViewModel extends ChangeNotifier {
   String? get memberName => _memberName;
   String? get errorMessage => _errorMessage;
   bool get isReturning => _isReturning;
+  bool get isRenewing => _isRenewing;
 
   bool canReturn(AppUser? user) {
     final loan = _loan;
     if (user == null || loan == null || loan.status != LoanStatus.active) {
       return false;
     }
+    return user.role.isLibrarianOrAdmin || loan.userId == user.id;
+  }
+
+  bool canRenew(AppUser? user) {
+    final loan = _loan;
+    if (user == null || loan == null || loan.status != LoanStatus.active) {
+      return false;
+    }
+    if (loan.isOverdue) return false;
     return user.role.isLibrarianOrAdmin || loan.userId == user.id;
   }
 
@@ -108,6 +122,24 @@ class LoanDetailsViewModel extends ChangeNotifier {
       return false;
     } finally {
       _isReturning = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> renewLoan(AppUser user) async {
+    if (_isRenewing || !canRenew(user)) return false;
+    _isRenewing = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      _loan = await _renewLoan(loanId);
+      return true;
+    } catch (error) {
+      _errorMessage = ErrorHandler.messageFor(error);
+      return false;
+    } finally {
+      _isRenewing = false;
       notifyListeners();
     }
   }

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../auth/domain/entities/app_user.dart';
+
 enum LoanStatus {
   active,
   returned;
@@ -48,8 +50,15 @@ class Loan {
 
 @immutable
 class LoanMember {
-  const LoanMember({required this.id, required this.fullName});
+  const LoanMember({
+    required this.id,
+    required this.fullName,
+    required this.status,
+  });
 
   final int id;
   final String fullName;
+  final UserStatus status;
+
+  bool get isActive => status == UserStatus.active;
 }

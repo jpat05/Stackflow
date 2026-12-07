@@ -39,5 +39,8 @@ class FakeLoansRepository implements LoansRepository {
   );
 
   @override
+  Future<Loan> renewLoan(int loanId) => _dataSource.renewLoan(loanId);
+
+  @override
   Future<List<LoanMember>> getMembers() => _dataSource.getMembers();
 }

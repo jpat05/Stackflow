@@ -67,7 +67,10 @@ class LoanRegistrationViewModel extends ChangeNotifier {
       }
       _availableCopies = options;
       if (canChooseMember) {
-        _members = await _getMembers();
+        final members = await _getMembers();
+        _members = members
+            .where((member) => member.status == UserStatus.active)
+            .toList(growable: false);
       }
       _state = LoanRegistrationState.ready;
     } catch (error) {

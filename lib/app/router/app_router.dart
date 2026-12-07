@@ -23,6 +23,7 @@ import '../../features/loans/presentation/viewmodels/loan_registration_viewmodel
 import '../../features/loans/domain/usecases/get_loan_details.dart';
 import '../../features/loans/domain/usecases/get_members.dart';
 import '../../features/loans/domain/usecases/register_loan.dart';
+import '../../features/loans/domain/usecases/renew_loan.dart';
 import '../../features/loans/domain/usecases/return_loan.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
@@ -161,6 +162,7 @@ abstract final class AppRouter {
                             context.read<GetBookDetails>(),
                             context.read<GetMembers>(),
                             context.read<ReturnLoan>(),
+                            context.read<RenewLoan>(),
                             loanId,
                             user,
                           )..load(),

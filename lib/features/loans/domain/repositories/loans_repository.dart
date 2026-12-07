@@ -18,5 +18,7 @@ abstract interface class LoansRepository {
     String? notes,
   });
 
+  Future<Loan> renewLoan(int loanId);
+
   Future<List<LoanMember>> getMembers();
 }

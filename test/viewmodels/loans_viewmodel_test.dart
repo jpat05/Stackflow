@@ -65,6 +65,9 @@ class _FailingLoansRepository implements LoansRepository {
   }) => throw UnimplementedError();
 
   @override
+  Future<Loan> renewLoan(int loanId) => throw UnimplementedError();
+
+  @override
   Future<List<LoanMember>> getMembers() => throw UnimplementedError();
 }
 
@@ -88,16 +91,31 @@ void main() {
       expect(viewModel.allItems.every((item) => item.loan.userId == 1), isTrue);
     });
 
-    test('el filtro alterna entre activos y todos', () async {
+    test('el filtro alterna entre activos, vencidos y todos', () async {
       final viewModel = buildViewModel();
       await viewModel.loadLoans(buildUser(id: 1, role: UserRole.member));
 
       expect(viewModel.filter, LoansFilter.active);
       expect(viewModel.items, hasLength(1));
 
+      viewModel.setFilter(LoansFilter.overdue);
+
+      expect(viewModel.items, isEmpty);
+
       viewModel.setFilter(LoansFilter.all);
 
       expect(viewModel.items, hasLength(2));
+    });
+
+    test('el bibliotecario puede ver solo los préstamos vencidos', () async {
+      final viewModel = buildViewModel();
+      await viewModel.loadLoans(buildUser(id: 1, role: UserRole.librarian));
+
+      viewModel.setFilter(LoansFilter.overdue);
+
+      expect(viewModel.items, hasLength(1));
+      expect(viewModel.items.single.loan.id, 2);
+      expect(viewModel.items.single.loan.isOverdue, isTrue);
     });
 
     test('muestra el nombre del miembro de cada préstamo', () async {
@@ -109,6 +127,19 @@ void main() {
 
       expect(loan1.memberName, 'Alex Morgan');
       expect(loan2.memberName, 'Jordan Lee');
+    });
+
+    test('el bibliotecario puede filtrar los préstamos por miembro', () async {
+      final viewModel = buildViewModel();
+      final librarian = buildUser(id: 1, role: UserRole.librarian);
+      await viewModel.loadLoans(librarian);
+
+      expect(viewModel.members, hasLength(3));
+
+      await viewModel.setMemberFilter(2, librarian);
+
+      expect(viewModel.allItems, hasLength(1));
+      expect(viewModel.allItems.single.loan.userId, 2);
     });
 
     test('sin usuario la lista queda vacía', () async {

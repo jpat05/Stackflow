@@ -1,4 +1,5 @@
 import '../../../../core/errors/app_exception.dart';
+import '../../../auth/domain/entities/app_user.dart';
 import '../../../books/data/datasources/fake_books_data_source.dart';
 import '../../../books/domain/entities/book_copy.dart';
 import '../../domain/entities/loan.dart';
@@ -54,9 +55,9 @@ class FakeLoansDataSource {
 
   static const _delay = Duration(milliseconds: 300);
   static const _members = [
-    LoanMember(id: 1, fullName: 'Alex Morgan'),
-    LoanMember(id: 2, fullName: 'Jordan Lee'),
-    LoanMember(id: 3, fullName: 'Sam Rivera'),
+    LoanMember(id: 1, fullName: 'Alex Morgan', status: UserStatus.active),
+    LoanMember(id: 2, fullName: 'Jordan Lee', status: UserStatus.active),
+    LoanMember(id: 3, fullName: 'Sam Rivera', status: UserStatus.active),
   ];
 
   Future<List<Loan>> getLoans({int? userId}) async {
@@ -137,6 +138,40 @@ class FakeLoansDataSource {
     );
     _replaceLoan(returned);
     return returned;
+  }
+
+  Future<Loan> renewLoan(int loanId) async {
+    await Future<void>.delayed(_delay);
+    final current = _findLoan(loanId);
+    if (current.status != LoanStatus.active) {
+      throw const AppException('Solo los préstamos activos pueden renovarse.');
+    }
+    if (current.isOverdue) {
+      throw const AppException('No se puede renovar un préstamo vencido.');
+    }
+    if (current.renewalsCount >= 2) {
+      throw const AppException(
+        'Este préstamo alcanzó el máximo de renovaciones.',
+      );
+    }
+
+    final now = DateTime.now();
+    final renewed = Loan(
+      id: current.id,
+      copyId: current.copyId,
+      userId: current.userId,
+      status: current.status,
+      borrowedAt: current.borrowedAt,
+      dueAt: current.dueAt.add(const Duration(days: 7)),
+      renewalsCount: current.renewalsCount + 1,
+      createdAt: current.createdAt,
+      updatedAt: now,
+      issuedBy: current.issuedBy,
+      receivedBy: current.receivedBy,
+      notes: current.notes,
+    );
+    _replaceLoan(renewed);
+    return renewed;
   }
 
   Future<List<LoanMember>> getMembers() async {

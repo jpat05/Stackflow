@@ -3,6 +3,8 @@ import 'package:stackflow/features/auth/data/models/session_model.dart';
 import 'package:stackflow/features/books/data/models/book_copy_model.dart';
 import 'package:stackflow/features/books/data/models/book_model.dart';
 import 'package:stackflow/features/loans/data/models/loan_model.dart';
+import 'package:stackflow/features/loans/data/models/loan_page_model.dart';
+import 'package:stackflow/features/loans/data/models/member_page_model.dart';
 import 'package:stackflow/features/profile/data/models/settings_model.dart';
 import 'package:stackflow/features/auth/domain/entities/app_user.dart';
 import 'package:stackflow/features/books/domain/entities/book_copy.dart';
@@ -73,6 +75,47 @@ void main() {
       expect(loan.status, LoanStatus.active);
       expect(loan.copyId, 4);
       expect(loan.returnedAt, isNull);
+    });
+
+    test('maps a paged loan list', () {
+      final page = LoanPageModel.fromJson({
+        'items': [
+          {
+            'id': 5,
+            'copy_id': 4,
+            'user_id': 8,
+            'status': 'returned',
+            'borrowed_at': '2026-12-01T10:00:00Z',
+            'due_at': '2026-12-15T10:00:00Z',
+            'returned_at': '2026-12-10T10:00:00Z',
+            'renewals_count': 1,
+            'created_at': '2026-12-01T10:00:00Z',
+            'updated_at': '2026-12-10T10:00:00Z',
+          },
+        ],
+        'limit': 50,
+        'offset': 0,
+      });
+
+      expect(page.items.single.toEntity().status, LoanStatus.returned);
+      expect(page.items.single.toEntity().returnedAt, isNotNull);
+      expect(page.limit, 50);
+    });
+
+    test('maps the staff member page and status', () {
+      final page = MemberPageModel.fromJson({
+        'items': [
+          {'id': 8, 'full_name': 'Reader One', 'status': 'active'},
+          {'id': 9, 'full_name': 'Reader Two', 'status': 'inactive'},
+        ],
+        'limit': 50,
+        'offset': 0,
+      });
+
+      expect(page.items, hasLength(2));
+      expect(page.items.first.toEntity().fullName, 'Reader One');
+      expect(page.items.first.toEntity().isActive, isTrue);
+      expect(page.items.last.toEntity().status, UserStatus.inactive);
     });
 
     test('maps library settings contract fields', () {

@@ -19,6 +19,7 @@ abstract final class ApiEndpoints {
 
   static const settings = '/settings';
 
+  static const members = '/members';
   static const users = '/users';
   static String user(int id) => '/users/$id';
   static String userPassword(int id) => '/users/$id/password';

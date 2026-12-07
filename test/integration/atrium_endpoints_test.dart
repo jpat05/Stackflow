@@ -49,9 +49,7 @@ void main() {
       expect(session['token'], isA<String>());
       expect(session['user'], isA<Map<String, dynamic>>());
 
-      final headers = {
-        'Authorization': 'Bearer ${session['token']}',
-      };
+      final headers = {'Authorization': 'Bearer ${session['token']}'};
       final me = await dio.get<Map<String, dynamic>>(
         '/me',
         options: Options(headers: headers),
@@ -71,6 +69,23 @@ void main() {
       );
       expect(settings.data, contains('loan_period_days'));
 
+      final loans = await dio.get<Map<String, dynamic>>(
+        '/loans',
+        queryParameters: {'limit': 20, 'offset': 0},
+        options: Options(headers: headers),
+      );
+      expect(loans.data?['items'], isA<List<dynamic>>());
+
+      final role = (session['user'] as Map<String, dynamic>)['role'];
+      if (role == 'librarian' || role == 'admin') {
+        final members = await dio.get<Map<String, dynamic>>(
+          '/members',
+          queryParameters: {'limit': 20, 'offset': 0},
+          options: Options(headers: headers),
+        );
+        expect(members.data?['items'], isA<List<dynamic>>());
+      }
+
       final items = books.data!['items'] as List<dynamic>;
       if (items.isNotEmpty) {
         final bookId = (items.first as Map<String, dynamic>)['id'] as int;
@@ -88,10 +103,7 @@ void main() {
         expect(copies.data?['items'], isA<List<dynamic>>());
       }
 
-      await dio.post<void>(
-        '/auth/logout',
-        options: Options(headers: headers),
-      );
+      await dio.post<void>('/auth/logout', options: Options(headers: headers));
     },
     skip: !_integrationEnabled
         ? 'Enable with --dart-define=ATRIUM_INTEGRATION_TESTS=true.'

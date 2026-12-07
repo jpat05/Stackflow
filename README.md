@@ -26,9 +26,10 @@ Dio and stores the bearer token and expiry using `flutter_secure_storage`.
 Android backups are disabled to avoid restoring encrypted credentials without
 their device key.
 
-Atrium does not currently expose a loan-history collection endpoint. Remote
-loan creation, detail, and return use the available routes; the loan list
-reports this contract limitation rather than sending an unsupported request.
+Remote loan creation, detail, return, and renewal use the Atrium routes. The
+loan list loads paged history, and staff member selection uses the
+librarian/admin-only `GET /members` endpoint rather than the admin-only
+`GET /users` route.
 
 ## Tests
 
@@ -51,8 +52,8 @@ flutter test \
 ```
 
 The authenticated endpoint test reads `/me`, `/books`, book details/copies
-when available, and `/settings`, then logs out. It does not create or modify
-catalog, loan, user, or settings data.
+when available, `/loans`, `/settings`, and `/members` for staff accounts, then
+logs out. It does not create or modify catalog, loan, user, or settings data.
 
 ## API configuration
 

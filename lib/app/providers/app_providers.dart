@@ -31,6 +31,7 @@ import '../../features/loans/domain/usecases/get_loan_details.dart';
 import '../../features/loans/domain/usecases/get_loans.dart';
 import '../../features/loans/domain/usecases/get_members.dart';
 import '../../features/loans/domain/usecases/register_loan.dart';
+import '../../features/loans/domain/usecases/renew_loan.dart';
 import '../../features/loans/domain/usecases/return_loan.dart';
 import '../../features/profile/data/datasources/fake_profile_data_source.dart';
 import '../../features/profile/data/repositories/atrium_profile_repository.dart';
@@ -131,6 +132,9 @@ abstract final class AppProviders {
     ),
     Provider<ReturnLoan>(
       create: (context) => ReturnLoan(context.read<LoansRepository>()),
+    ),
+    Provider<RenewLoan>(
+      create: (context) => RenewLoan(context.read<LoansRepository>()),
     ),
     Provider<GetMembers>(
       create: (context) => GetMembers(context.read<LoansRepository>()),

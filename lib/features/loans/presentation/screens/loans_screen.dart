@@ -64,6 +64,39 @@ class _LoansScreenState extends State<LoansScreen> {
                     actionLabel: 'Registrar préstamo',
                     onAction: () => context.push('/loans/new'),
                   ),
+                  if (user != null &&
+                      user.role.isLibrarianOrAdmin &&
+                      viewModel.members.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<int>(
+                      key: ValueKey(viewModel.memberFilter),
+                      initialValue: viewModel.memberFilter ?? 0,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Miembro',
+                        prefixIcon: Icon(Icons.person_search_outlined),
+                      ),
+                      items: [
+                        const DropdownMenuItem(
+                          value: 0,
+                          child: Text('Todos los miembros'),
+                        ),
+                        for (final member in viewModel.members)
+                          DropdownMenuItem(
+                            value: member.id,
+                            child: Text(
+                              '${member.fullName} · #${member.id}'
+                              '${member.isActive ? '' : ' (${member.status.label})'}',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: (value) => viewModel.setMemberFilter(
+                        value == 0 ? null : value,
+                        user,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   SegmentedButton<LoansFilter>(
                     segments: const [
@@ -71,6 +104,11 @@ class _LoansScreenState extends State<LoansScreen> {
                         value: LoansFilter.active,
                         label: Text('Activos'),
                         icon: Icon(Icons.bookmark_added_outlined),
+                      ),
+                      ButtonSegment(
+                        value: LoansFilter.overdue,
+                        label: Text('Vencidos'),
+                        icon: Icon(Icons.warning_amber_rounded),
                       ),
                       ButtonSegment(
                         value: LoansFilter.all,
@@ -119,13 +157,23 @@ class _LoanList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
+      final (title, message) = switch (filter) {
+        LoansFilter.active => (
+          'Todo al día',
+          'No hay préstamos activos para mostrar.',
+        ),
+        LoansFilter.overdue => (
+          'Sin préstamos vencidos',
+          'No hay préstamos atrasados para esta cuenta.',
+        ),
+        LoansFilter.all => (
+          'Sin historial de préstamos',
+          'No hay préstamos anteriores para esta cuenta.',
+        ),
+      };
       return EmptyState(
-        title: filter == LoansFilter.active
-            ? 'Todo al día'
-            : 'Sin historial de préstamos',
-        message: filter == LoansFilter.active
-            ? 'No hay préstamos activos para mostrar.'
-            : 'No hay préstamos anteriores para esta cuenta.',
+        title: title,
+        message: message,
         icon: Icons.menu_book_outlined,
         action: TextButton.icon(
           onPressed: () => context.push('/loans/new'),
