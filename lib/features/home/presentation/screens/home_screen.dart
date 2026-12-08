@@ -303,7 +303,7 @@ class _QuickAccess extends StatelessWidget {
             for (final item in items)
               SizedBox(
                 width: itemWidth,
-                height: 140,
+                height: 152,
                 child: _QuickCard(item: item),
               ),
           ],
